@@ -223,7 +223,7 @@ const Header = () => {
             title="Call Us"
           >
             <PhoneCall size={13} className="text-accent" />
-            +95 9 765006774
+            09765006774
           </a>
         </div>
       </div>
