@@ -9,7 +9,7 @@ import type {
   ERPNextDocType,
   ERPNextListParams,
 } from "@/types/index.type";
-
+import { createHash } from "node:crypto";
 export class ERPNextClient {
   private baseUrl: string;
   private token: string;
@@ -67,7 +67,7 @@ export class ERPNextClient {
     if (!response.ok) {
       const text = await response.text();
       throw new Error(
-        `ERPNext API error (${response.status}): ${text || response.statusText}`,
+        `ERPNext API error (${response.status}) at ${url.pathname}: ${text || response.statusText}`,
       );
     }
 
@@ -117,6 +117,20 @@ export function createERPNextClient(): ERPNextClient {
       "ERPNext credentials not configured: ERPNEXT_BASE_URL, ERPNEXT_API_KEY, and ERPNEXT_API_SECRET must be set",
     );
   }
+
+  console.log("[ERPNext diagnostic]", {
+    baseUrl,
+    apiKeyLength: apiKey.length,
+    apiSecretLength: apiSecret.length,
+    apiKeyFingerprint: createHash("sha256")
+      .update(apiKey)
+      .digest("hex")
+      .slice(0, 12),
+    apiSecretFingerprint: createHash("sha256")
+      .update(apiSecret)
+      .digest("hex")
+      .slice(0, 12),
+  });
 
   return new ERPNextClient({ baseUrl, apiKey, apiSecret });
 }
