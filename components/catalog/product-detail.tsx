@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -43,13 +44,13 @@ export default function ProductDetail({
   currentLabel,
 }: ProductDetailProps) {
   const tDetail = useTranslations("products.detail");
-  // ERPNext currently provides English item names/descriptions only for many
-  // products. Fall back to English instead of leaving the Myanmar page blank.
+
   const name =
     (locale === "my" ? product.name_my : product.name_en) ||
     product.name_en ||
     product.name_my ||
     product.sku;
+
   const description =
     (locale === "my" ? product.description_my : product.description_en) ||
     product.description_en ||
@@ -68,6 +69,7 @@ export default function ProductDetail({
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
+
     const translations: Record<string, string> = {
       "purchase country": "ဝယ်ယူသည့်နိုင်ငံ",
       "country of origin": "မူရင်းနိုင်ငံ",
@@ -84,6 +86,7 @@ export default function ProductDetail({
       width: "အနံ",
       height: "အမြင့်",
     };
+
     return (
       translations[normalized] ??
       key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim()
@@ -103,6 +106,7 @@ export default function ProductDetail({
           { label: currentLabel },
         ]}
       />
+
       <Row gutter={[28, 28]} align="top">
         <Col xs={24} lg={11}>
           <Card
@@ -141,13 +145,18 @@ export default function ProductDetail({
                 <Tag color="red">{categoryName}</Tag>
               </Link>
             </div>
+
             <Title level={2} className="!mb-2 !text-2xl sm:!text-3xl">
               {name}
             </Title>
 
             <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <Text className="text-xl font-bold text-accent sm:text-2xl">
-                {formatPriceMmk(product.price_mmk, labels.currency)}
+                {formatPriceMmk(
+                  product.price_mmk,
+                  labels.currency,
+                  isMyanmar ? "ဈေးနှုန်းမေးရန်" : "Ask for Price",
+                )}
               </Text>
               <Text type="secondary" className="text-xs sm:text-sm">
                 {tDetail("price_notice")}
@@ -172,9 +181,11 @@ export default function ProductDetail({
                 label={isMyanmar ? "ခြင်းထဲထည့်ရန်" : "Add to cart"}
                 size="large"
               />
+
               <Link href={`/${locale}/contact`}>
                 <Button size="large">{labels.enquire}</Button>
               </Link>
+
               <Link href={`/${locale}/products`}>
                 <Button size="large" icon={<ArrowLeftOutlined />}>
                   {labels.backToCatalog}
@@ -187,6 +198,7 @@ export default function ProductDetail({
                 <Title level={4} className="!mb-4">
                   {labels.specs}
                 </Title>
+
                 <Descriptions
                   bordered
                   column={{ xs: 1, sm: 1, md: 2 }}
@@ -210,6 +222,7 @@ export default function ProductDetail({
           <Title level={3} className="!mb-5">
             {labels.relatedProducts}
           </Title>
+
           <Row gutter={[16, 16]}>
             {related.map((item) => {
               const itemName =
@@ -217,6 +230,7 @@ export default function ProductDetail({
                 item.name_en ||
                 item.name_my ||
                 item.sku;
+
               const relatedImageUrl = resolveImageUrl(item.image_url);
 
               return (
@@ -240,11 +254,20 @@ export default function ProductDetail({
                         </div>
                       }
                     >
-                      <Title level={5} ellipsis={{ rows: 2 }} className="!mb-2">
+                      <Title
+                        level={5}
+                        ellipsis={{ rows: 2 }}
+                        className="!mb-2"
+                      >
                         {itemName}
                       </Title>
+
                       <Text strong className="text-accent">
-                        {formatPriceMmk(item.price_mmk, labels.currency)}
+                        {formatPriceMmk(
+                          item.price_mmk,
+                          labels.currency,
+                          isMyanmar ? "ဈေးနှုန်းမေးရန်" : "Ask for Price",
+                        )}
                       </Text>
                     </Card>
                   </Link>

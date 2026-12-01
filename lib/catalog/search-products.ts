@@ -6,14 +6,18 @@
  * stock, `Item Price` for selling price. Responses keep the `CatalogResult`
  * shape so callers never care about the source.
  *
- * Confirmed against the live instance: stock (`Bin`) and price
- * (`Item Price`, `Standard Selling`) are populated; the Item doctype has no
- * custom OEM/vehicle-model fields (removed) and no bilingual name/description
- * fields (never added — English is shown as-is by design, see MEMORY.md).
- * Specs are limited to `country_of_origin`.
+ * Stock (`Bin`) and selling price (`Item Price`, `Standard Selling`) are
+ * read from ERPNext. Item name and description support English and Myanmar
+ * custom fields (`custom_item_name_my` and `custom_description_my`).
+ * Specs are limited to Item Specification rows and `country_of_origin`.
  */
 
 import { createERPNextClient, type ERPNextClient } from "@/lib/erpnext/client";
+import {
+  HIDDEN_ITEM_GROUP_NAMES,
+  ITEM_GROUP_CATEGORY_MAP,
+  shouldHideOemForItemGroup,
+} from "@/lib/catalog/item-group-categories";
 import type {
   CatalogResult,
   CatalogSearchParams,
@@ -30,17 +34,32 @@ import type {
 
 const MAX_LIST_IDS = 10000;
 const CHUNK_SIZE = 100;
+const SPEC_SEARCH_CHUNK_SIZE = 25;
 const PREFERRED_PRICE_LIST = "Standard Selling";
 
 const ITEM_FIELDS = [
   "name",
   "item_name",
+  "custom_item_name_my",
   "item_group",
   "description",
+  "custom_description_my",
   "image",
   "disabled",
   "country_of_origin",
 ];
+
+// These are ERPNext Custom Fields. Keep the base ERPNext Item type intact
+// while describing the additional fields returned by the Item doctype.
+interface ERPNextItemWithMyanmar extends ERPNextItem {
+  custom_item_name_my?: string | null;
+  custom_description_my?: string | null;
+}
+
+// ERPNext Item Group Custom Field confirmed from the user's screenshot.
+interface ERPNextItemGroupWithMyanmar extends ERPNextItemGroup {
+  custom_item_group_name_my?: string | null;
+}
 
 interface ERPNextItemSpecDoc extends ERPNextDocType {
   name: string;
@@ -82,17 +101,20 @@ function sortToOrderBy(
   }
 }
 
-function mapGroupToCategory(group: ERPNextItemGroup): Category {
+function mapGroupToCategory(group: ERPNextItemGroupWithMyanmar): Category {
   const now = new Date().toISOString();
+  const englishName = group.item_group_name?.trim() || group.name;
+  const myanmarName =
+    group.custom_item_group_name_my?.trim() || englishName;
 
   return {
     id: group.name,
     erpnext_id: group.name,
-    name_en: group.item_group_name,
-    name_my: group.item_group_name,
+    name_en: englishName,
+    name_my: myanmarName,
     description_en: null,
     description_my: null,
-    enabled: group.disabled !== 1,
+    enabled: true,
     image_url: null,
     created_at: now,
     updated_at: now,
@@ -101,14 +123,15 @@ function mapGroupToCategory(group: ERPNextItemGroup): Category {
 }
 
 function mapItemToProduct(
-  item: ERPNextItem,
+  item: ERPNextItemWithMyanmar,
   stock: number,
   price: number,
   customSpecs: Record<string, string> = {},
 ): Product {
   const now = new Date().toISOString();
-  // Keep ERPNext specifications available for search/data processing,
-  // but do not expose OEM numbers on the public product page.
+  // Hide OEM numbers only for the specified ERPNext Item Groups.
+  // All other Item Groups can display their OEM specifications normally.
+  const hideOem = shouldHideOemForItemGroup(item.item_group ?? "");
   const specifications: Record<string, string> = Object.fromEntries(
     Object.entries(customSpecs).filter(([key]) => {
       const normalizedKey = key
@@ -117,11 +140,14 @@ function mapItemToProduct(
         .trim()
         .toLowerCase();
 
-      return (
-        normalizedKey !== "oem no" &&
-        normalizedKey !== "oem number" &&
-        normalizedKey !== "capital expense (yuan)"
-      );
+      const isOemNumber =
+        normalizedKey === "oem no" || normalizedKey === "oem number";
+
+      // Keep this internal/cost field hidden for every Item Group.
+      if (normalizedKey === "capital expense (yuan)") return false;
+
+      // OEM No. is hidden only for the configured Item Groups.
+      return !(hideOem && isOemNumber);
     }),
   );
 
@@ -135,9 +161,13 @@ function mapItemToProduct(
     category_id: item.item_group,
     sku: item.name,
     name_en: item.item_name,
-    name_my: item.item_name,
+    name_my: item.custom_item_name_my?.trim() || item.item_name,
     description_en: item.description ? stripHtml(item.description) : null,
-    description_my: null,
+    description_my: item.custom_description_my?.trim()
+      ? stripHtml(item.custom_description_my)
+      : item.description
+        ? stripHtml(item.description)
+        : null,
     specifications:
       Object.keys(specifications).length > 0 ? specifications : null,
     price_mmk: price,
@@ -152,11 +182,21 @@ function mapItemToProduct(
 
 type ItemFilter = [string, string, ERPNextFilterValue];
 
-function baseItemFilters(categoryId?: string): ItemFilter[] {
+function baseItemFilters(
+  categoryId?: string,
+  categoryIds?: string[],
+  excludeCategoryIds?: string[],
+): ItemFilter[] {
   const filters: ItemFilter[] = [["disabled", "=", 0]];
 
-  if (categoryId) {
+  if (categoryIds && categoryIds.length > 0) {
+    filters.push(["item_group", "in", categoryIds]);
+  } else if (categoryId) {
     filters.push(["item_group", "=", categoryId]);
+  }
+
+  if (excludeCategoryIds && excludeCategoryIds.length > 0) {
+    filters.push(["item_group", "not in", excludeCategoryIds]);
   }
 
   return filters;
@@ -169,6 +209,7 @@ function itemNameSearchFilters(search?: string): ItemFilter[] | undefined {
   const like = `%${value}%`;
   return [
     ["item_name", "like", like],
+    ["custom_item_name_my", "like", like],
     ["name", "like", like],
   ];
 }
@@ -350,6 +391,9 @@ export async function searchProducts(
 ): Promise<CatalogResult> {
   const {
     categoryId,
+    categoryIds,
+    excludeCategoryIds,
+    categoryGroup,
     search,
     stock,
     sort = "name",
@@ -358,17 +402,69 @@ export async function searchProducts(
   } = params;
 
   const erpnext = createERPNextClient();
-  const baseFilters = baseItemFilters(categoryId);
   const nameSearch = itemNameSearchFilters(search);
+
+  // Load Item Groups first so a website group can be resolved to actual
+  // ERPNext Item Group IDs/names without relying on invented IDs.
+ const groups = await erpnext.listDocuments<ERPNextItemGroupWithMyanmar>("Item Group", {
+    fields: [
+      "name",
+      "item_group_name",
+      "custom_item_group_name_my",
+      "parent_item_group",
+    ],
+    orderBy: "item_group_name asc",
+    limitPageLength: MAX_LIST_IDS,
+  });
+  // Hide brand / top-level grouping entries from the website category list only.
+  // Keep the full `groups` array below for Engine / Brakes / Suspension / Other
+  // product filtering, so products in hidden groups remain searchable.
+  const hiddenItemGroupNames = new Set<string>(HIDDEN_ITEM_GROUP_NAMES);
+  const categories = groups
+    .filter(
+      (group) =>
+        !hiddenItemGroupNames.has(group.name) &&
+        !hiddenItemGroupNames.has(group.item_group_name),
+    )
+    .map(mapGroupToCategory);
+
+  let resolvedCategoryIds = categoryIds;
+  let resolvedExcludeCategoryIds = excludeCategoryIds;
+  if (categoryGroup && categoryGroup !== "other") {
+    const allowedNames = ITEM_GROUP_CATEGORY_MAP[categoryGroup] as readonly string[];
+    resolvedCategoryIds = groups
+      .filter((group) => allowedNames.includes(group.item_group_name) || allowedNames.includes(group.name))
+      .map((group) => group.name);
+  } else if (categoryGroup === "other") {
+    const mappedNames = Object.values(ITEM_GROUP_CATEGORY_MAP).flat() as string[];
+    resolvedExcludeCategoryIds = groups
+      .filter((group) => mappedNames.includes(group.item_group_name) || mappedNames.includes(group.name))
+      .map((group) => group.name);
+  }
+
+  const baseFilters = baseItemFilters(categoryId, resolvedCategoryIds, resolvedExcludeCategoryIds);
 
   // Search Item and Item Specification together so OEM No. / Car Name
   // searches work as well as normal Item Name / Item Code searches.
-  const [groups, itemNames, specItemCodes] = await Promise.all([
-    erpnext.listDocuments<ERPNextItemGroup>("Item Group", {
-      fields: ["name", "item_group_name", "parent_item_group"],
-      orderBy: "item_group_name asc",
-      limitPageLength: MAX_LIST_IDS,
-    }),
+  // Match the search text against Item Group names in both languages too.
+  // This lets a customer search for a category (e.g. its Myanmar name) and
+  // receive products assigned to that Item Group.
+  const searchValue = search?.trim().toLocaleLowerCase() ?? "";
+  const matchingGroupIds = searchValue
+    ? groups
+        .filter((group) =>
+          [
+            group.name,
+            group.item_group_name,
+            group.custom_item_group_name_my,
+          ].some((value) =>
+            value?.trim().toLocaleLowerCase().includes(searchValue),
+          ),
+        )
+        .map((group) => group.name)
+    : [];
+
+  const [itemNames, groupItems, specItemCodes] = await Promise.all([
     erpnext.listDocuments<Pick<ERPNextItem, "name">>("Item", {
       fields: ["name"],
       filters: baseFilters,
@@ -376,31 +472,55 @@ export async function searchProducts(
       orderBy: sortToOrderBy(sort),
       limitPageLength: MAX_LIST_IDS,
     }),
+    matchingGroupIds.length > 0
+      ? erpnext.listDocuments<Pick<ERPNextItem, "name">>("Item", {
+          fields: ["name"],
+          filters: [
+            ...baseFilters,
+            ["item_group", "in", matchingGroupIds],
+          ],
+          limitPageLength: MAX_LIST_IDS,
+        })
+      : Promise.resolve([]),
     searchItemSpecificationCodes(erpnext, search),
   ]);
 
-  const categories = groups.map(mapGroupToCategory);
-
   const itemNameCodes = itemNames.map((item) => item.name);
-  let allNames = itemNameCodes;
+  const groupItemCodes = groupItems.map((item) => item.name);
+  let allNames = [...new Set([...itemNameCodes, ...groupItemCodes])];
 
   // If the search matched Item Specification, validate those item codes
   // against the same Item filters before adding them to the result set.
+  // Keep each `in` filter small to avoid ERPNext/Nginx URL length limits.
   if (specItemCodes.length > 0) {
-    const specMatchedItems = await erpnext.listDocuments<
-      Pick<ERPNextItem, "name">
-    >("Item", {
-      fields: ["name"],
-      filters: [
-        ...baseFilters,
-        ["name", "in", specItemCodes.slice(0, MAX_LIST_IDS)],
-      ],
-      limitPageLength: MAX_LIST_IDS,
-    });
+    const limitedSpecCodes = specItemCodes.slice(0, MAX_LIST_IDS);
+    const specCodeChunks: string[][] = [];
+
+    for (
+      let i = 0;
+      i < limitedSpecCodes.length;
+      i += SPEC_SEARCH_CHUNK_SIZE
+    ) {
+      specCodeChunks.push(
+        limitedSpecCodes.slice(i, i + SPEC_SEARCH_CHUNK_SIZE),
+      );
+    }
+
+    const specMatchedPages = await Promise.all(
+      specCodeChunks.map((codes) =>
+        erpnext.listDocuments<Pick<ERPNextItem, "name">>("Item", {
+          fields: ["name"],
+          filters: [...baseFilters, ["name", "in", codes]],
+          limitPageLength: codes.length,
+        }),
+      ),
+    );
+
+    const specMatchedItems = specMatchedPages.flat();
 
     allNames = [
       ...new Set([
-        ...itemNameCodes,
+        ...allNames,
         ...specMatchedItems.map((item) => item.name),
       ]),
     ];
@@ -441,7 +561,7 @@ export async function searchProducts(
 
   const items =
     pageIds.length > 0
-      ? await erpnext.listDocuments<ERPNextItem>("Item", {
+      ? await erpnext.listDocuments<ERPNextItemWithMyanmar>("Item", {
           fields: ITEM_FIELDS,
           // Frappe expects an array for the `in` operator.
           filters: [["name", "in", pageIds]],
@@ -480,9 +600,9 @@ export async function getProductDetail(
 ): Promise<ProductDetailResult | null> {
   const erpnext = createERPNextClient();
 
-  let item: ERPNextItem;
+  let item: ERPNextItemWithMyanmar;
   try {
-    item = await erpnext.getDocument<ERPNextItem>("Item", slug);
+    item = await erpnext.getDocument<ERPNextItemWithMyanmar>("Item", slug);
   } catch (error) {
     if (isNotFoundError(error)) return null;
     throw error;
@@ -495,7 +615,7 @@ export async function getProductDetail(
       .getDocument<ERPNextItemGroup>("Item Group", item.item_group)
       .catch(() => null),
     erpnext
-      .listDocuments<ERPNextItem>("Item", {
+      .listDocuments<ERPNextItemWithMyanmar>("Item", {
         fields: ITEM_FIELDS,
         filters: [
           ["item_group", "=", item.item_group],

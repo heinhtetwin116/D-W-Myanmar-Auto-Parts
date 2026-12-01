@@ -409,7 +409,6 @@
     "home": "Home",
     "catalog": "Catalog",
     "categories": "Categories",
-
     "myAccount": "My Account",
     "shopByCategory": "Shop by Category",
     "viewAll": "View all products",
@@ -419,7 +418,8 @@
     "searchPlaceholder": "Search by OEM No, Brand, Category, Car Name",
     "search": "Search",
     "logoAlt": "D&W Auto Parts Logo",
-    "homeLabel": "D and W Auto Parts Home"
+    "homeLabel": "D and W Auto Parts Home",
+    "specialService": "Find My Part"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -449,5 +449,37 @@
     "label": "Support",
     "contactPrompt": "Still have questions?",
     "contactLink": "Contact our support team"
+  },
+  "specialService": {
+    "header": {
+      "badge": "Special Part Identification Service",
+      "title": "Looking for a hard-to-find car part?",
+      "description": "Having trouble finding the right part for your vehicle? Let D&W help you identify and find the parts you need."
+    },
+    "service": {
+      "title": "We help you find the right part",
+      "description": "Our team helps identify the correct automotive parts based on your vehicle information and the photos you provide. Whether you're looking for a specific part or unsure which one fits, we're here to help.",
+      "howItWorks": "How it works",
+      "step1Title": "Send us a photo",
+      "step1Description": "Take a photo of the part you need or the existing part in your vehicle and send it to us.",
+      "step2Title": "Share your vehicle details",
+      "step2Description": "Tell us your vehicle brand, model, year, engine type or chassis number if available.",
+      "step3Title": "We'll help identify the part",
+      "step3Description": "Our team will check the information and help you find the part you need."
+    },
+    "contact": {
+      "title": "Contact us on Viber",
+      "description": "Chat directly with our team on Viber. Send your part photo and vehicle details so we can assist you.",
+      "sendTitle": "What should you send us?",
+      "item1": "A photo of the part you need",
+      "item2": "Vehicle brand, model and year",
+      "item3": "Engine type or chassis number, if available",
+      "item4": "Any additional information that may help",
+      "button": "Contact us on Viber",
+      "note": "Click the button to open our Viber chat.",
+      "assistance": "Need help identifying a part?"
+    },
+    "notice": "This service is provided to help identify and source automotive parts. Parts identified through this service are intended to be purchased from D&W Myanmar Auto Parts.",
+    "privacy": "Your vehicle and part information will be shared directly with our team through Viber."
   }
-}
+} 

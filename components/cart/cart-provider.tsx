@@ -51,7 +51,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          setItems(parsed.filter(isValidCartItem));
+          setItems(
+            parsed.filter(isValidCartItem).map((item) => ({
+              ...item,
+              // Existing saved zero-price items mean the price is not yet known.
+              pricePending: item.pricePending ?? item.price <= 0,
+            })),
+          );
         }
       }
     } catch {

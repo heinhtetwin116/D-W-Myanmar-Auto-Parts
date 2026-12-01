@@ -54,18 +54,18 @@ const Footer = () => {
                 </li>
                 <li>
                   <Link
-                    href="#"
+                    href={`/${locale}/special-service`}
                     className="hover:text-primary-foreground transition-colors"
                   >
-                    {tHeader("addToCart")}
+                    {tHeader("specialService")}
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="#"
+                    href={`/${locale}/cart`}
                     className="hover:text-primary-foreground transition-colors"
                   >
-                    {tCommon("view")}
+                    {tHeader("addToCart")}
                   </Link>
                 </li>
               </ul>
@@ -110,38 +110,21 @@ const Footer = () => {
                 {tHeader("categories")}
               </h4>
               <ul className="space-y-3 text-sm text-muted-foreground">
-                <li>
-                  <Link
-                    href={`/${locale}/products`}
-                    className="hover:text-primary-foreground transition-colors"
-                  >
-                    {tCategories("engine")}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/products`}
-                    className="hover:text-primary-foreground transition-colors"
-                  >
-                    {tCategories("brakes")}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/products`}
-                    className="hover:text-primary-foreground transition-colors"
-                  >
-                    {tCategories("suspension")}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/products`}
-                    className="hover:text-primary-foreground transition-colors"
-                  >
-                    {tCategories("fluids")}
-                  </Link>
-                </li>
+                {([
+                  ["engine", tCategories("engine")],
+                  ["brakes", tCategories("brakes")],
+                  ["suspension", tCategories("suspension")],
+                  ["other", locale === "my" ? "အခြားပစ္စည်းများ" : "Other Parts"],
+                ] as const).map(([group, label]) => (
+                  <li key={group}>
+                    <Link
+                      href={`/${locale}/products?group=${group}`}
+                      className="hover:text-primary-foreground transition-colors"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
