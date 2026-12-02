@@ -9,7 +9,6 @@ import type { Locale } from "@/lib/i18n";
 const Footer = () => {
   const tFooter = useTranslations("footer");
   const tHeader = useTranslations("header");
-  const tCommon = useTranslations("common");
   const tCategories = useTranslations("categories");
   const locale = useLocale() as Locale;
 
