@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -254,11 +253,7 @@ export default function ProductDetail({
                         </div>
                       }
                     >
-                      <Title
-                        level={5}
-                        ellipsis={{ rows: 2 }}
-                        className="!mb-2"
-                      >
+                      <Title level={5} ellipsis={{ rows: 2 }} className="!mb-2">
                         {itemName}
                       </Title>
 

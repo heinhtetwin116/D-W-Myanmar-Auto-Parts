@@ -104,8 +104,7 @@ function sortToOrderBy(
 function mapGroupToCategory(group: ERPNextItemGroupWithMyanmar): Category {
   const now = new Date().toISOString();
   const englishName = group.item_group_name?.trim() || group.name;
-  const myanmarName =
-    group.custom_item_group_name_my?.trim() || englishName;
+  const myanmarName = group.custom_item_group_name_my?.trim() || englishName;
 
   return {
     id: group.name,
@@ -406,16 +405,19 @@ export async function searchProducts(
 
   // Load Item Groups first so a website group can be resolved to actual
   // ERPNext Item Group IDs/names without relying on invented IDs.
- const groups = await erpnext.listDocuments<ERPNextItemGroupWithMyanmar>("Item Group", {
-    fields: [
-      "name",
-      "item_group_name",
-      "custom_item_group_name_my",
-      "parent_item_group",
-    ],
-    orderBy: "item_group_name asc",
-    limitPageLength: MAX_LIST_IDS,
-  });
+  const groups = await erpnext.listDocuments<ERPNextItemGroupWithMyanmar>(
+    "Item Group",
+    {
+      fields: [
+        "name",
+        "item_group_name",
+        "custom_item_group_name_my",
+        "parent_item_group",
+      ],
+      orderBy: "item_group_name asc",
+      limitPageLength: MAX_LIST_IDS,
+    },
+  );
   // Hide brand / top-level grouping entries from the website category list only.
   // Keep the full `groups` array below for Engine / Brakes / Suspension / Other
   // product filtering, so products in hidden groups remain searchable.
@@ -431,18 +433,34 @@ export async function searchProducts(
   let resolvedCategoryIds = categoryIds;
   let resolvedExcludeCategoryIds = excludeCategoryIds;
   if (categoryGroup && categoryGroup !== "other") {
-    const allowedNames = ITEM_GROUP_CATEGORY_MAP[categoryGroup] as readonly string[];
+    const allowedNames = ITEM_GROUP_CATEGORY_MAP[
+      categoryGroup
+    ] as readonly string[];
     resolvedCategoryIds = groups
-      .filter((group) => allowedNames.includes(group.item_group_name) || allowedNames.includes(group.name))
+      .filter(
+        (group) =>
+          allowedNames.includes(group.item_group_name) ||
+          allowedNames.includes(group.name),
+      )
       .map((group) => group.name);
   } else if (categoryGroup === "other") {
-    const mappedNames = Object.values(ITEM_GROUP_CATEGORY_MAP).flat() as string[];
+    const mappedNames = Object.values(
+      ITEM_GROUP_CATEGORY_MAP,
+    ).flat() as string[];
     resolvedExcludeCategoryIds = groups
-      .filter((group) => mappedNames.includes(group.item_group_name) || mappedNames.includes(group.name))
+      .filter(
+        (group) =>
+          mappedNames.includes(group.item_group_name) ||
+          mappedNames.includes(group.name),
+      )
       .map((group) => group.name);
   }
 
-  const baseFilters = baseItemFilters(categoryId, resolvedCategoryIds, resolvedExcludeCategoryIds);
+  const baseFilters = baseItemFilters(
+    categoryId,
+    resolvedCategoryIds,
+    resolvedExcludeCategoryIds,
+  );
 
   // Search Item and Item Specification together so OEM No. / Car Name
   // searches work as well as normal Item Name / Item Code searches.
@@ -475,10 +493,7 @@ export async function searchProducts(
     matchingGroupIds.length > 0
       ? erpnext.listDocuments<Pick<ERPNextItem, "name">>("Item", {
           fields: ["name"],
-          filters: [
-            ...baseFilters,
-            ["item_group", "in", matchingGroupIds],
-          ],
+          filters: [...baseFilters, ["item_group", "in", matchingGroupIds]],
           limitPageLength: MAX_LIST_IDS,
         })
       : Promise.resolve([]),
@@ -496,11 +511,7 @@ export async function searchProducts(
     const limitedSpecCodes = specItemCodes.slice(0, MAX_LIST_IDS);
     const specCodeChunks: string[][] = [];
 
-    for (
-      let i = 0;
-      i < limitedSpecCodes.length;
-      i += SPEC_SEARCH_CHUNK_SIZE
-    ) {
+    for (let i = 0; i < limitedSpecCodes.length; i += SPEC_SEARCH_CHUNK_SIZE) {
       specCodeChunks.push(
         limitedSpecCodes.slice(i, i + SPEC_SEARCH_CHUNK_SIZE),
       );
@@ -519,10 +530,7 @@ export async function searchProducts(
     const specMatchedItems = specMatchedPages.flat();
 
     allNames = [
-      ...new Set([
-        ...allNames,
-        ...specMatchedItems.map((item) => item.name),
-      ]),
+      ...new Set([...allNames, ...specMatchedItems.map((item) => item.name)]),
     ];
   }
 

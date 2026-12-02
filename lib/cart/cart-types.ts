@@ -1,4 +1,3 @@
-
 export type CartItem = {
   /** Stable product identifier from the catalog. */
   id: string;

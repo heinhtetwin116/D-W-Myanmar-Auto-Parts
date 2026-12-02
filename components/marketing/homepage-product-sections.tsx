@@ -26,7 +26,10 @@ export default function HomepageProductSections({
 }) {
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
   const visibleProducts = useMemo(
-    () => activeCategory === "all" ? featuredProducts : categoryProducts[activeCategory],
+    () =>
+      activeCategory === "all"
+        ? featuredProducts
+        : categoryProducts[activeCategory],
     [activeCategory, categoryProducts, featuredProducts],
   );
 
@@ -34,17 +37,25 @@ export default function HomepageProductSections({
     <>
       <section className="max-w-7xl mx-auto px-6 py-16 w-full">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 border-b border-border pb-4 gap-4">
-          <h2 className="text-2xl font-bold text-foreground">Featured Products</h2>
-          <div className="flex flex-wrap gap-2 text-sm font-medium" role="group" aria-label="Filter featured products">
+          <h2 className="text-2xl font-bold text-foreground">
+            Featured Products
+          </h2>
+          <div
+            className="flex flex-wrap gap-2 text-sm font-medium"
+            role="group"
+            aria-label="Filter featured products"
+          >
             {TABS.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveCategory(tab.key)}
                 aria-pressed={activeCategory === tab.key}
-                className={activeCategory === tab.key
-                  ? "text-foreground bg-card px-4 py-1.5 rounded shadow-default border border-border"
-                  : "text-muted-foreground hover:text-foreground px-4 py-1.5 rounded border border-transparent"}
+                className={
+                  activeCategory === tab.key
+                    ? "text-foreground bg-card px-4 py-1.5 rounded shadow-default border border-border"
+                    : "text-muted-foreground hover:text-foreground px-4 py-1.5 rounded border border-transparent"
+                }
               >
                 {tab.label}
               </button>
@@ -68,12 +79,20 @@ export default function HomepageProductSections({
       <section className="py-16 border-t border-border w-full">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 border-b border-border pb-4 gap-4">
-            <h2 className="text-2xl font-bold text-foreground">Latest Products</h2>
+            <h2 className="text-2xl font-bold text-foreground">
+              Latest Products
+            </h2>
             <div className="flex flex-wrap gap-4 text-sm font-medium">
               <span className="text-foreground bg-background px-4 py-1.5 rounded shadow-default border border-border">
                 New Arrivals
               </span>
-              <button type="button" disabled aria-disabled="true" title="Available after sales invoices are entered" className="text-muted-foreground/50 cursor-not-allowed">
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                title="Available after sales invoices are entered"
+                className="text-muted-foreground/50 cursor-not-allowed"
+              >
                 Best Sellers (Coming Soon)
               </button>
             </div>

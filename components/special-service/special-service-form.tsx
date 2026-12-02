@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -47,14 +46,12 @@ export default function SpecialServiceForm() {
 
   return (
     <main className="overflow-hidden bg-white text-[#343434]">
-
       {/* HERO */}
       <section className="relative bg-white">
         <div className="absolute right-0 top-0 h-[420px] w-[420px] rounded-full bg-[#F8EFED] blur-3xl opacity-80" />
 
         <div className="relative mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-28">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
-
             {/* Content */}
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#EAD8D4] bg-[#F8EFED] px-4 py-2 text-sm font-semibold text-[#A83232]">
@@ -87,9 +84,7 @@ export default function SpecialServiceForm() {
                 </a>
 
                 <div>
-                  <p className="text-xs text-[#999999]">
-                    Contact us directly
-                  </p>
+                  <p className="text-xs text-[#999999]">Contact us directly</p>
                   <p className="mt-1 text-sm font-semibold text-[#343434]">
                     +95 9 765 006 774
                   </p>
@@ -100,12 +95,10 @@ export default function SpecialServiceForm() {
             {/* Hero Visual */}
             <div className="relative mx-auto w-full max-w-[520px]">
               <div className="relative overflow-hidden rounded-[2rem] border border-[#F0EAE7] bg-[#F5F2EF] p-8 md:p-12">
-
                 <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#EBD5D0]" />
                 <div className="absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#E9E6E2]" />
 
                 <div className="relative flex min-h-[350px] items-center justify-center">
-
                   <div className="relative flex h-64 w-64 items-center justify-center rounded-full border border-[#E7DCD7] bg-white shadow-md md:h-72 md:w-72">
                     <div className="absolute inset-5 rounded-full border border-dashed border-[#D8B4AC]" />
 
@@ -141,7 +134,6 @@ export default function SpecialServiceForm() {
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -149,7 +141,6 @@ export default function SpecialServiceForm() {
       {/* HOW IT WORKS */}
       <section className="bg-[#F6F5F3]">
         <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
-
           <div className="max-w-xl">
             <p className="text-sm font-bold tracking-[0.18em] text-[#B83232]">
               OUR PROCESS
@@ -183,9 +174,7 @@ export default function SpecialServiceForm() {
                     </span>
                   </div>
 
-                  <h3 className="mt-7 text-xl font-bold">
-                    {step.title}
-                  </h3>
+                  <h3 className="mt-7 text-xl font-bold">{step.title}</h3>
 
                   <p className="mt-4 text-sm leading-7 text-[#737373]">
                     {step.description}
@@ -203,7 +192,6 @@ export default function SpecialServiceForm() {
       <section className="bg-white px-6 py-20 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="relative overflow-hidden rounded-[2rem] border border-[#EAE3DF] bg-[#F8F5F2] px-8 py-12 md:px-14 md:py-16">
-
             <div className="absolute -right-20 -top-24 h-80 w-80 rounded-full border-[35px] border-white/70" />
             <div className="absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-[#EDE2DD]" />
 
@@ -292,7 +280,6 @@ export default function SpecialServiceForm() {
           </div>
         </div>
       </section>
-
     </main>
   );
 }

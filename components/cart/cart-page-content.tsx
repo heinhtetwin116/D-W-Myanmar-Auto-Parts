@@ -167,7 +167,9 @@ export default function CartPageContent({
                     <Text type="secondary">Item Code: {item.code}</Text>
 
                     <div className="mt-1">
-                      {item.pricePending ? "Ask for Price" : `${formatPrice(item.price, currencyLabel)} each`}
+                      {item.pricePending
+                        ? "Ask for Price"
+                        : `${formatPrice(item.price, currencyLabel)} each`}
                     </div>
                   </div>
 
@@ -184,7 +186,12 @@ export default function CartPageContent({
                     />
 
                     <Text strong>
-                      {item.pricePending ? "Ask for Price" : formatPrice(item.price * item.quantity, currencyLabel)}
+                      {item.pricePending
+                        ? "Ask for Price"
+                        : formatPrice(
+                            item.price * item.quantity,
+                            currencyLabel,
+                          )}
                     </Text>
 
                     <Button
@@ -202,7 +209,9 @@ export default function CartPageContent({
           {/* Order Summary */}
           <Card className="!rounded-2xl">
             <div className="flex items-center justify-between gap-4">
-              <Text type="secondary">Estimated total{hasPendingPrice ? " (priced items only)" : ""}</Text>
+              <Text type="secondary">
+                Estimated total{hasPendingPrice ? " (priced items only)" : ""}
+              </Text>
 
               <Title level={3} className="!mb-0">
                 {formatPrice(total, currencyLabel)}
@@ -211,7 +220,8 @@ export default function CartPageContent({
 
             {hasPendingPrice && (
               <Text type="warning" className="mt-2 block">
-                Products marked “Ask for Price” are excluded from the estimated total. We will confirm their prices with you.
+                Products marked “Ask for Price” are excluded from the estimated
+                total. We will confirm their prices with you.
               </Text>
             )}
 

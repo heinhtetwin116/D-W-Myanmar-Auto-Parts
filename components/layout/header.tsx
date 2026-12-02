@@ -70,7 +70,8 @@ const Header = () => {
 
   const groupedCategories = useMemo(() => {
     const getCategoryName = (category: (typeof categories)[number]) =>
-      (locale === "my" ? category.name_my : category.name_en) || category.name_en;
+      (locale === "my" ? category.name_my : category.name_en) ||
+      category.name_en;
 
     const sorted = [...categories].sort((a, b) =>
       getCategoryName(a).localeCompare(getCategoryName(b), locale),
@@ -79,13 +80,11 @@ const Header = () => {
     return sorted.reduce<Record<string, typeof categories>>((acc, category) => {
       // Myanmar names are shown together instead of being grouped under
       // misleading English A-Z initials.
-      const firstChar = getCategoryName(category).charAt(0).toLocaleUpperCase(locale);
+      const firstChar = getCategoryName(category)
+        .charAt(0)
+        .toLocaleUpperCase(locale);
       const letter =
-        locale === "my"
-          ? "မြန်မာ"
-          : /[A-Z]/.test(firstChar)
-            ? firstChar
-            : "#";
+        locale === "my" ? "မြန်မာ" : /[A-Z]/.test(firstChar) ? firstChar : "#";
       if (!acc[letter]) acc[letter] = [];
       acc[letter].push(category);
       return acc;

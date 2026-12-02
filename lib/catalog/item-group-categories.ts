@@ -4,21 +4,50 @@
  */
 export const ITEM_GROUP_CATEGORY_MAP = {
   engine: [
-    "Engine Mounting", "Exhaust", "Fuel Filter", "Gasket", "Manifold",
-    "Oil Seal", "Piston boot", "Tensioner Pulley", "Thermostat (SEAL)",
-    "Valve Cover Gasket", "Water Inlet", "Water Pipe", "Nozzle Tube",
-    "Ignition", "Radiator",
+    "Engine Mounting",
+    "Exhaust",
+    "Fuel Filter",
+    "Gasket",
+    "Manifold",
+    "Oil Seal",
+    "Piston boot",
+    "Tensioner Pulley",
+    "Thermostat (SEAL)",
+    "Valve Cover Gasket",
+    "Water Inlet",
+    "Water Pipe",
+    "Nozzle Tube",
+    "Ignition",
+    "Radiator",
   ],
   brakes: [
-    "Brake Master Cylinder", "Brake Washer", "Brake Wheel Cylinder",
-    "Disc Brake Piston", "Fusan Toko Shoe", "Hoku Brake Shoe",
-    "Seiken", "Shoe Clip", "U Pad",
+    "Brake Master Cylinder",
+    "Brake Washer",
+    "Brake Wheel Cylinder",
+    "Disc Brake Piston",
+    "Fusan Toko Shoe",
+    "Hoku Brake Shoe",
+    "Seiken",
+    "Shoe Clip",
+    "U Pad",
   ],
   suspension: [
-    "Arm Bushing", "Boot", "CV Boot Clamp", "CV Joint", "Joint Ball (GMG)",
-    "King Pin Kit", "Link", "Shock Absorber", "Spring Bumber & Shock Absorber Boot",
-    "Stabilizer Rubber", "Steering Gear", "Steering Pump", "Strut Mounting",
-    "Suspension Arm", "Upper & Lower (Control) Arm", "HLC (TIE Rod-Ball Joint)",
+    "Arm Bushing",
+    "Boot",
+    "CV Boot Clamp",
+    "CV Joint",
+    "Joint Ball (GMG)",
+    "King Pin Kit",
+    "Link",
+    "Shock Absorber",
+    "Spring Bumber & Shock Absorber Boot",
+    "Stabilizer Rubber",
+    "Steering Gear",
+    "Steering Pump",
+    "Strut Mounting",
+    "Suspension Arm",
+    "Upper & Lower (Control) Arm",
+    "HLC (TIE Rod-Ball Joint)",
   ],
 } as const;
 
@@ -40,7 +69,6 @@ export const HIDDEN_ITEM_GROUP_NAMES = [
   "Seiken",
   "Sparko",
 ] as const;
-
 
 /**
  * Item Groups whose OEM numbers must stay hidden on the public website.
@@ -71,13 +99,22 @@ export function shouldHideOemForItemGroup(itemGroup: string): boolean {
 }
 
 export type ItemGroupCategory = keyof typeof ITEM_GROUP_CATEGORY_MAP | "other";
-export const ITEM_GROUP_CATEGORY_KEYS = ["engine", "brakes", "suspension", "other"] as const;
+export const ITEM_GROUP_CATEGORY_KEYS = [
+  "engine",
+  "brakes",
+  "suspension",
+  "other",
+] as const;
 
-export function itemGroupNamesForCategory(category: Exclude<ItemGroupCategory, "other">): string[] {
+export function itemGroupNamesForCategory(
+  category: Exclude<ItemGroupCategory, "other">,
+): string[] {
   return [...ITEM_GROUP_CATEGORY_MAP[category]];
 }
 
-export function itemGroupCategoryForName(name: string): Exclude<ItemGroupCategory, "other"> | null {
+export function itemGroupCategoryForName(
+  name: string,
+): Exclude<ItemGroupCategory, "other"> | null {
   for (const [category, names] of Object.entries(ITEM_GROUP_CATEGORY_MAP)) {
     if ((names as readonly string[]).includes(name)) {
       return category as Exclude<ItemGroupCategory, "other">;

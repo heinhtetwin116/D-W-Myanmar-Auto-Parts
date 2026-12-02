@@ -22,7 +22,9 @@ const SORT_VALUES: ProductSort[] = [
 function parseParams(searchParams: URLSearchParams): CatalogSearchParams {
   const categoryId = searchParams.get("category") ?? undefined;
   const rawGroup = searchParams.get("group") ?? "";
-  const categoryGroup = ["engine", "brakes", "suspension", "other"].includes(rawGroup)
+  const categoryGroup = ["engine", "brakes", "suspension", "other"].includes(
+    rawGroup,
+  )
     ? (rawGroup as CatalogSearchParams["categoryGroup"])
     : undefined;
   const search = searchParams.get("search") ?? undefined;

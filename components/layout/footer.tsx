@@ -109,12 +109,17 @@ const Footer = () => {
                 {tHeader("categories")}
               </h4>
               <ul className="space-y-3 text-sm text-muted-foreground">
-                {([
-                  ["engine", tCategories("engine")],
-                  ["brakes", tCategories("brakes")],
-                  ["suspension", tCategories("suspension")],
-                  ["other", locale === "my" ? "အခြားပစ္စည်းများ" : "Other Parts"],
-                ] as const).map(([group, label]) => (
+                {(
+                  [
+                    ["engine", tCategories("engine")],
+                    ["brakes", tCategories("brakes")],
+                    ["suspension", tCategories("suspension")],
+                    [
+                      "other",
+                      locale === "my" ? "အခြားပစ္စည်းများ" : "Other Parts",
+                    ],
+                  ] as const
+                ).map(([group, label]) => (
                   <li key={group}>
                     <Link
                       href={`/${locale}/products?group=${group}`}

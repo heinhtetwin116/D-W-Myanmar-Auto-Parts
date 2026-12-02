@@ -78,7 +78,7 @@ export default function ProductCatalog({
   // Shared cache entry with the results below: one network request total.
   // keepPreviousData keeps the last count/categories visible while refetching.
   const { data: headerData } = useQuery({
-    queryKey: catalogQueryKey(filters), 
+    queryKey: catalogQueryKey(filters),
     queryFn: () => fetchCatalog(filters),
     placeholderData: keepPreviousData,
   });
@@ -186,11 +186,26 @@ export default function ProductCatalog({
                   })
                 }
                 items={[
-                  { key: "group-all", label: locale === "my" ? "အားလုံး" : "All Groups" },
-                  { key: "engine", label: locale === "my" ? "အင်ဂျင်" : "Engine" },
-                  { key: "brakes", label: locale === "my" ? "ဘရိတ်" : "Brakes" },
-                  { key: "suspension", label: locale === "my" ? "ဆိုင်းထိန်းစနစ်" : "Suspension" },
-                  { key: "other", label: locale === "my" ? "အခြားပစ္စည်းများ" : "Other Parts" },
+                  {
+                    key: "group-all",
+                    label: locale === "my" ? "အားလုံး" : "All Groups",
+                  },
+                  {
+                    key: "engine",
+                    label: locale === "my" ? "အင်ဂျင်" : "Engine",
+                  },
+                  {
+                    key: "brakes",
+                    label: locale === "my" ? "ဘရိတ်" : "Brakes",
+                  },
+                  {
+                    key: "suspension",
+                    label: locale === "my" ? "ဆိုင်းထိန်းစနစ်" : "Suspension",
+                  },
+                  {
+                    key: "other",
+                    label: locale === "my" ? "အခြားပစ္စည်းများ" : "Other Parts",
+                  },
                 ]}
               />
             </div>
@@ -346,7 +361,8 @@ function CatalogResults({
               const params = new URLSearchParams();
               if (filters.search) params.set("search", filters.search);
               if (filters.category) params.set("category", filters.category);
-              if (filters.categoryGroup) params.set("group", filters.categoryGroup);
+              if (filters.categoryGroup)
+                params.set("group", filters.categoryGroup);
               if (filters.stock) params.set("stock", filters.stock);
               if (filters.sort) params.set("sort", filters.sort);
               if (nextPage !== 1) params.set("page", String(nextPage));
