@@ -15,6 +15,7 @@ export function catalogQueryKey(filters: CatalogFilters) {
     {
       search: filters.search,
       category: filters.category,
+      categoryGroup: filters.categoryGroup,
       stock: filters.stock,
       sort: filters.sort,
       page: filters.page,
@@ -27,6 +28,7 @@ export function catalogSearchParams(filters: CatalogFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.search) params.set("search", filters.search);
   if (filters.category) params.set("category", filters.category);
+  if (filters.categoryGroup) params.set("group", filters.categoryGroup);
   if (filters.stock) params.set("stock", filters.stock);
   if (filters.sort) params.set("sort", filters.sort);
   params.set("page", String(filters.page));

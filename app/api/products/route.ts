@@ -21,6 +21,12 @@ const SORT_VALUES: ProductSort[] = [
 
 function parseParams(searchParams: URLSearchParams): CatalogSearchParams {
   const categoryId = searchParams.get("category") ?? undefined;
+  const rawGroup = searchParams.get("group") ?? "";
+  const categoryGroup = ["engine", "brakes", "suspension", "other"].includes(
+    rawGroup,
+  )
+    ? (rawGroup as CatalogSearchParams["categoryGroup"])
+    : undefined;
   const search = searchParams.get("search") ?? undefined;
 
   const rawStock = searchParams.get("stock") ?? "";
@@ -51,7 +57,7 @@ function parseParams(searchParams: URLSearchParams): CatalogSearchParams {
       ? rawLimit
       : CATALOG_PAGE_SIZE;
 
-  return { categoryId, search, stock, sort, page, pageSize };
+  return { categoryId, categoryGroup, search, stock, sort, page, pageSize };
 }
 
 export async function GET(request: Request) {

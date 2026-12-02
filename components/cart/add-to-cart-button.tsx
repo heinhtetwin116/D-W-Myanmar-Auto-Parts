@@ -50,7 +50,7 @@ export default function AddToCartButton({
 
     setAdding(true);
     try {
-      addItem(product, 1);
+      addItem({ ...product, pricePending: product.price <= 0 }, 1);
       setNotice({ type: "success", text: `${product.name} added to cart.` });
     } catch (error) {
       console.error("Failed to add product to cart:", error);

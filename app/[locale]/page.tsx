@@ -1,6 +1,6 @@
 import { Truck, Tag, PhoneCall, ShieldCheck } from "lucide-react";
 import { getMessages } from "next-intl/server";
-import ProductCard from "@/components/catalog/product-card";
+import HomepageProductSections from "@/components/marketing/homepage-product-sections";
 import Hero from "@/components/marketing/hero";
 import FAQ from "@/components/marketing/faq";
 import Testimonials from "@/components/marketing/testimonials";
@@ -21,14 +21,81 @@ export default async function HomePage({ params }: HomePageProps) {
   const currency = messages.common.currency;
   const stockLabels = messages.common.stock;
 
-  // TODO: once ERPNext has a `custom_featured` field on Item, filter this
-  // query by it (extend CatalogSearchParams/itemFilters with a `featured`
-  // param). For now this is just the default-sorted catalog page.
-  const [{ products: featuredRaw }, { products: latestRaw }] =
-    await Promise.all([
-      searchProducts({ pageSize: HOME_SECTION_SIZE }),
-      searchProducts({ pageSize: HOME_SECTION_SIZE, sort: "newest" }),
-    ]);
+  // These are ERPNext Item Group names. Any group not listed here is
+  // automatically included in the Other Parts tab.
+  const engineGroups = [
+    "Engine Mounting",
+    "Exhaust",
+    "Fan",
+    "Fuel Filter",
+    "Gasket",
+    "Gear Filter",
+    "Manifold",
+    "Nozzle Tube",
+    "Oil Hose",
+    "Oil Seal",
+    "Piston boot",
+    "Radiator",
+    "Tensioner Pulley",
+    "Thermostat (SEAL)",
+    "Valve Cover Clip",
+    "Valve Cover Gasket",
+    "Water Inlet",
+    "Water Pipe",
+  ];
+  const brakeGroups = [
+    "Brake Master Cylinder",
+    "Brake Washer",
+    "Brake Wheel Cylinder",
+    "Disc Brake Piston",
+    "Fusan Toko Shoe",
+    "Hoku Brake Shoe",
+    "Shoe Clip",
+    "U Pad",
+  ];
+  const suspensionGroups = [
+    "Arm Bushing",
+    "Boot",
+    "CV Boot Clamp",
+    "CV Joint",
+    "HLC (TIE Rod-Ball Joint)",
+    "Joint Ball (GMG)",
+    "King Pin Kit",
+    "Link",
+    "Makit Hub Ball",
+    "Pin Boot",
+    "Shock Absorber",
+    "Spring Bumber & Shock Absorber Boot",
+    "Stabilizer Rubber",
+    "Steering Gear",
+    "Steering Pump",
+    "Strut Mounting",
+    "Suspension Arm",
+    "Upper & Lower (Control) Arm",
+  ];
+  const mappedGroups = [...engineGroups, ...brakeGroups, ...suspensionGroups];
+
+  const [
+    { products: featuredRaw },
+    { products: engineRaw },
+    { products: brakesRaw },
+    { products: suspensionRaw },
+    { products: otherRaw },
+    { products: latestRaw },
+  ] = await Promise.all([
+    searchProducts({ pageSize: HOME_SECTION_SIZE }),
+    searchProducts({ categoryIds: engineGroups, pageSize: HOME_SECTION_SIZE }),
+    searchProducts({ categoryIds: brakeGroups, pageSize: HOME_SECTION_SIZE }),
+    searchProducts({
+      categoryIds: suspensionGroups,
+      pageSize: HOME_SECTION_SIZE,
+    }),
+    searchProducts({
+      excludeCategoryIds: mappedGroups,
+      pageSize: HOME_SECTION_SIZE,
+    }),
+    searchProducts({ pageSize: HOME_SECTION_SIZE, sort: "newest" }),
+  ]);
 
   function stockBadgeText(quantity: number): string {
     const status = getStockStatus(quantity);
@@ -39,6 +106,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   function toCard(product: Product) {
     return {
+      categoryId: product.category_id,
       product: toProductCardItem(product, locale, currency),
       badge: {
         text: stockBadgeText(product.stock_quantity),
@@ -49,6 +117,12 @@ export default async function HomePage({ params }: HomePageProps) {
   }
 
   const featuredProducts = featuredRaw.map(toCard);
+  const categoryProducts = {
+    engine: engineRaw.map(toCard),
+    brakes: brakesRaw.map(toCard),
+    suspension: suspensionRaw.map(toCard),
+    other: otherRaw.map(toCard),
+  };
   const latestProducts = latestRaw.map(toCard);
 
   return (
@@ -122,59 +196,11 @@ export default async function HomePage({ params }: HomePageProps) {
           </div>
         </section>
 
-        {/* Featured Products */}
-        <section className="max-w-7xl mx-auto px-6 py-16 w-full">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 border-b border-border pb-4 gap-4">
-            <h2 className="text-2xl font-bold text-foreground">
-              Featured Products
-            </h2>
-            <div className="flex flex-wrap gap-4 text-sm font-medium">
-              <button className="text-foreground bg-card px-4 py-1.5 rounded shadow-default border border-border">
-                All
-              </button>
-              <button className="text-muted-foreground hover:text-foreground">
-                Engine
-              </button>
-              <button className="text-muted-foreground hover:text-foreground">
-                Brakes
-              </button>
-              <button className="text-muted-foreground hover:text-foreground">
-                Suspension
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredProducts.map((card) => (
-              <ProductCard key={card.product.id} {...card} />
-            ))}
-          </div>
-        </section>
-
-        {/* Latest Products */}
-        <section className="py-16 border-t border-border w-full">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 border-b border-border pb-4 gap-4">
-              <h2 className="text-2xl font-bold text-foreground">
-                Latest Products
-              </h2>
-              <div className="flex flex-wrap gap-4 text-sm font-medium">
-                <button className="text-foreground bg-background px-4 py-1.5 rounded shadow-default border border-border">
-                  New Arrivals
-                </button>
-                <button className="text-muted-foreground hover:text-foreground">
-                  Best Sellers
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {latestProducts.map((card) => (
-                <ProductCard key={card.product.id} {...card} />
-              ))}
-            </div>
-          </div>
-        </section>
+        <HomepageProductSections
+          featuredProducts={featuredProducts}
+          categoryProducts={categoryProducts}
+          latestProducts={latestProducts}
+        />
       </main>
 
       <FAQ />

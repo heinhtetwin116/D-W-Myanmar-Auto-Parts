@@ -200,6 +200,9 @@ export interface DummyQuery {
 
 export interface CatalogSearchParams {
   categoryId?: string;
+  categoryIds?: string[];
+  excludeCategoryIds?: string[];
+  categoryGroup?: "engine" | "brakes" | "suspension" | "other";
   search?: string;
   stock?: StockFilter;
   sort?: ProductSort;
@@ -229,6 +232,7 @@ export type CatalogResponse = CatalogResult;
 export interface CatalogFilters {
   search: string;
   category: string;
+  categoryGroup?: "engine" | "brakes" | "suspension" | "other";
   stock: string;
   sort: string;
   page: number;

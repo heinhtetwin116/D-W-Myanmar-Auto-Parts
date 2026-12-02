@@ -26,10 +26,10 @@ function buildOrderMessage(
     "",
     ...items.map(
       (item, index) =>
-        `${index + 1}. ${item.name}\nItem Code: ${item.code}\nQty: ${item.quantity}\nUnit Price: ${formatPrice(item.price, currencyLabel)}\nSubtotal: ${formatPrice(item.price * item.quantity, currencyLabel)}`,
+        `${index + 1}. ${item.name}\nItem Code: ${item.code}\nQty: ${item.quantity}\nUnit Price: ${item.pricePending ? "Ask for Price" : formatPrice(item.price, currencyLabel)}\nSubtotal: ${item.pricePending ? "Ask for Price" : formatPrice(item.price * item.quantity, currencyLabel)}`,
     ),
     "",
-    `Estimated Total: ${formatPrice(total, currencyLabel)}`,
+    `Estimated Total${items.some((item) => item.pricePending) ? " (priced items only)" : ""}: ${formatPrice(total, currencyLabel)}`,
     "",
     "Please confirm stock availability, current selling price, and delivery charges before confirming this order.",
   ].join("\n");
@@ -42,9 +42,10 @@ export default function CartPageContent({
   const { items, ready, setQuantity, removeItem, clearCart } = useCart();
 
   const total = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
+    (sum, item) => sum + (item.pricePending ? 0 : item.price * item.quantity),
     0,
   );
+  const hasPendingPrice = items.some((item) => item.pricePending);
 
   const handleOrder = async () => {
     if (items.length === 0) {
@@ -166,7 +167,9 @@ export default function CartPageContent({
                     <Text type="secondary">Item Code: {item.code}</Text>
 
                     <div className="mt-1">
-                      {formatPrice(item.price, currencyLabel)} each
+                      {item.pricePending
+                        ? "Ask for Price"
+                        : `${formatPrice(item.price, currencyLabel)} each`}
                     </div>
                   </div>
 
@@ -183,7 +186,12 @@ export default function CartPageContent({
                     />
 
                     <Text strong>
-                      {formatPrice(item.price * item.quantity, currencyLabel)}
+                      {item.pricePending
+                        ? "Ask for Price"
+                        : formatPrice(
+                            item.price * item.quantity,
+                            currencyLabel,
+                          )}
                     </Text>
 
                     <Button
@@ -201,12 +209,21 @@ export default function CartPageContent({
           {/* Order Summary */}
           <Card className="!rounded-2xl">
             <div className="flex items-center justify-between gap-4">
-              <Text type="secondary">Estimated total</Text>
+              <Text type="secondary">
+                Estimated total{hasPendingPrice ? " (priced items only)" : ""}
+              </Text>
 
               <Title level={3} className="!mb-0">
                 {formatPrice(total, currencyLabel)}
               </Title>
             </div>
+
+            {hasPendingPrice && (
+              <Text type="warning" className="mt-2 block">
+                Products marked “Ask for Price” are excluded from the estimated
+                total. We will confirm their prices with you.
+              </Text>
+            )}
 
             <Text type="secondary" className="mt-2 block">
               This is an order request, not a confirmed sale. Our team will

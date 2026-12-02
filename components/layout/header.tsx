@@ -51,6 +51,7 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -68,18 +69,27 @@ const Header = () => {
   );
 
   const groupedCategories = useMemo(() => {
+    const getCategoryName = (category: (typeof categories)[number]) =>
+      (locale === "my" ? category.name_my : category.name_en) ||
+      category.name_en;
+
     const sorted = [...categories].sort((a, b) =>
-      (a.name_en || "").localeCompare(b.name_en || ""),
+      getCategoryName(a).localeCompare(getCategoryName(b), locale),
     );
 
     return sorted.reduce<Record<string, typeof categories>>((acc, category) => {
-      const firstChar = (category.name_en || "").charAt(0).toUpperCase();
-      const letter = /[A-Z]/.test(firstChar) ? firstChar : "#";
+      // Myanmar names are shown together instead of being grouped under
+      // misleading English A-Z initials.
+      const firstChar = getCategoryName(category)
+        .charAt(0)
+        .toLocaleUpperCase(locale);
+      const letter =
+        locale === "my" ? "မြန်မာ" : /[A-Z]/.test(firstChar) ? firstChar : "#";
       if (!acc[letter]) acc[letter] = [];
       acc[letter].push(category);
       return acc;
     }, {});
-  }, [categories]);
+  }, [categories, locale]);
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -149,6 +159,13 @@ const Header = () => {
   const categoryLabel = (category: (typeof categories)[number]) =>
     locale === "my" ? category.name_my : category.name_en;
 
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchValue.trim();
+    if (!query) return;
+    router.push(`/${locale}/products?search=${encodeURIComponent(query)}`);
+  };
+
   const languageMenu = (
     <div ref={langRef} className="relative">
       <button
@@ -206,6 +223,12 @@ const Header = () => {
               className="transition-opacity hover:opacity-80"
             >
               {t("contacts")}
+            </Link>
+            <Link
+              href={`/${locale}/special-service`}
+              className="transition-opacity hover:opacity-80"
+            >
+              {t("specialService")}
             </Link>
             <Link
               href={`/${locale}/cart`}
@@ -313,6 +336,12 @@ const Header = () => {
                   className="rounded-lg px-3 py-3 hover:bg-muted"
                 >
                   {t("contacts")}
+                </Link>
+                <Link
+                  href={`/${locale}/special-service`}
+                  className="rounded-lg px-3 py-3 hover:bg-muted"
+                >
+                  {t("specialService")}
                 </Link>
                 <Link
                   href={`/${locale}/cart`}
@@ -441,7 +470,7 @@ const Header = () => {
         </nav>
 
         {/* Responsive logo */}
-        <div className="relative z-30 flex shrink-0 items-center justify-center">
+        <div className="relative z-10 flex shrink-0 items-center justify-center">
           <Link
             href={`/${locale}`}
             aria-label={t("homeLabel")}
@@ -475,25 +504,33 @@ const Header = () => {
       </div>
 
       {/* Desktop search bar */}
-      <div className="absolute -bottom-10 left-1/2 z-20 hidden -translate-x-1/2 md:block">
-        <div
-          className="flex w-[600px] items-center justify-center border-b border-border bg-card px-8 py-1.5 shadow-md"
+      <div className="pointer-events-none absolute -bottom-10 left-1/2 z-[40] hidden -translate-x-1/2 md:block">
+        <form
+          onSubmit={submitSearch}
+          role="search"
+          className="pointer-events-auto flex w-[min(600px,calc(100vw-2rem))] items-center justify-center border-b border-border bg-card px-6 py-1.5 shadow-md"
           style={{ clipPath: "polygon(4% 100%, 96% 100%, 100% 0, 0 0)" }}
         >
           <div className="relative flex w-full max-w-full items-center gap-2">
             <Car className="mr-2 shrink-0 text-muted-foreground" />
             <Input
-              type="text"
+              type="search"
               aria-label={t("search")}
               placeholder={t("searchPlaceholder")}
-              className="w-full bg-transparent py-0.5 pr-6 text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none"
+              value={searchValue}
+              onChange={(event) => setSearchValue(event.target.value)}
+              className="w-full bg-transparent py-0.5 pr-10 text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none"
             />
-            <Search
-              size={14}
-              className="absolute right-3 cursor-pointer text-muted-foreground transition-colors hover:text-accent"
-            />
+            <button
+              type="submit"
+              aria-label={t("search")}
+              disabled={!searchValue.trim()}
+              className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Search size={16} />
+            </button>
           </div>
-        </div>
+        </form>
       </div>
     </header>
   );
