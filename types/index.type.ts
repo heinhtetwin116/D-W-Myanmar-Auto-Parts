@@ -33,6 +33,7 @@ export interface Category {
   created_at: string; // ISO timestamp
   updated_at: string; // ISO timestamp
   synced_at: string | null; // Last successful sync timestamp
+  product_count?: number; // Active ERPNext Items assigned to this Item Group
 }
 
 /**
@@ -199,6 +200,7 @@ export interface DummyQuery {
 }
 
 export interface CatalogSearchParams {
+  locale?: "my" | "en";
   categoryId?: string;
   categoryIds?: string[];
   excludeCategoryIds?: string[];
@@ -208,6 +210,14 @@ export interface CatalogSearchParams {
   sort?: ProductSort;
   page?: number;
   pageSize?: number;
+  brand?: string;
+  carBrand?: string;
+  carName?: string;
+  model?: string;
+  year?: string;
+  engine?: string;
+  position?: string;
+  origin?: string;
 }
 
 export interface CatalogResult {
@@ -215,6 +225,7 @@ export interface CatalogResult {
   products: Product[];
   total: number;
   categories: Category[];
+  allProductCount: number;
   page: number;
   pageSize: number;
 }
@@ -229,7 +240,15 @@ export interface ProductDetailResult {
 /** Response shape of `GET /api/products`. */
 export type CatalogResponse = CatalogResult;
 
+export interface CatalogFilterOptions {
+  carBrands: string[];
+  carNames: string[];
+  brands: string[];
+  engines: string[];
+}
+
 export interface CatalogFilters {
+  locale?: "my" | "en";
   search: string;
   category: string;
   categoryGroup?: "engine" | "brakes" | "suspension" | "other";
@@ -237,6 +256,14 @@ export interface CatalogFilters {
   sort: string;
   page: number;
   pageSize: number;
+  brand?: string;
+  carBrand?: string;
+  carName?: string;
+  model?: string;
+  year?: string;
+  engine?: string;
+  position?: string;
+  origin?: string;
 }
 
 /**
@@ -277,6 +304,13 @@ export interface CatalogLabels {
   sortPriceAsc: string;
   sortPriceDesc: string;
   sortNewest: string;
+  brand?: string;
+  carName?: string;
+  model?: string;
+  year?: string;
+  engine?: string;
+  position?: string;
+  origin?: string;
 }
 
 export interface DetailLabels {

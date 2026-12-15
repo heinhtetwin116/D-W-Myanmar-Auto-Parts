@@ -2,6 +2,7 @@ import { Truck, Tag, PhoneCall, ShieldCheck } from "lucide-react";
 import { getMessages } from "next-intl/server";
 import HomepageProductSections from "@/components/marketing/homepage-product-sections";
 import Hero from "@/components/marketing/hero";
+import VehicleSearch from "@/components/marketing/vehicle-search";
 import FAQ from "@/components/marketing/faq";
 import Testimonials from "@/components/marketing/testimonials";
 import { searchProducts } from "@/lib/catalog/search-products";
@@ -130,6 +131,9 @@ export default async function HomePage({ params }: HomePageProps) {
       <main className="flex-grow">
         {/* Hero Section */}
         <Hero />
+
+        {/* Vehicle-based parts finder */}
+        <VehicleSearch locale={locale} />
 
         {/* Features Bar */}
         <section className="border-b border-border py-6">

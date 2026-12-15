@@ -60,8 +60,8 @@ const Header = () => {
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: catalogQueryKey(CATEGORY_FILTERS),
-    queryFn: () => fetchCatalog(CATEGORY_FILTERS),
+    queryKey: catalogQueryKey({ ...CATEGORY_FILTERS, locale }),
+    queryFn: () => fetchCatalog({ ...CATEGORY_FILTERS, locale }),
     staleTime: 5 * 60 * 1000,
   });
   const categories = (data?.categories ?? []).filter(
@@ -72,19 +72,59 @@ const Header = () => {
     const getCategoryName = (category: (typeof categories)[number]) =>
       (locale === "my" ? category.name_my : category.name_en) ||
       category.name_en;
+    const myanmarAlphabet = [
+      "က",
+      "ခ",
+      "ဂ",
+      "ဃ",
+      "င",
+      "စ",
+      "ဆ",
+      "ဇ",
+      "ဈ",
+      "ဉ",
+      "ည",
+      "ဋ",
+      "ဌ",
+      "ဍ",
+      "ဎ",
+      "ဏ",
+      "တ",
+      "ထ",
+      "ဒ",
+      "ဓ",
+      "န",
+      "ပ",
+      "ဖ",
+      "ဗ",
+      "ဘ",
+      "မ",
+      "ယ",
+      "ရ",
+      "လ",
+      "ဝ",
+      "သ",
+      "ဟ",
+      "ဠ",
+      "အ",
+    ];
 
     const sorted = [...categories].sort((a, b) =>
-      getCategoryName(a).localeCompare(getCategoryName(b), locale),
+      getCategoryName(a).localeCompare(getCategoryName(b), locale, {
+        sensitivity: "base",
+      }),
     );
 
     return sorted.reduce<Record<string, typeof categories>>((acc, category) => {
-      // Myanmar names are shown together instead of being grouped under
-      // misleading English A-Z initials.
-      const firstChar = getCategoryName(category)
-        .charAt(0)
-        .toLocaleUpperCase(locale);
+      const firstChar = Array.from(getCategoryName(category).trim())[0] ?? "";
       const letter =
-        locale === "my" ? "မြန်မာ" : /[A-Z]/.test(firstChar) ? firstChar : "#";
+        locale === "my"
+          ? myanmarAlphabet.includes(firstChar)
+            ? firstChar
+            : "အခြား"
+          : /[A-Z]/.test(firstChar.toUpperCase())
+            ? firstChar.toUpperCase()
+            : "#";
       if (!acc[letter]) acc[letter] = [];
       acc[letter].push(category);
       return acc;
@@ -440,7 +480,49 @@ const Header = () => {
                     ) : (
                       <div className="grid grid-cols-2 items-start gap-6 lg:grid-cols-4">
                         {Object.keys(groupedCategories)
-                          .sort()
+                          .sort((a, b) => {
+                            if (locale !== "my") return a.localeCompare(b);
+                            const myanmarOrder = [
+                              "က",
+                              "ခ",
+                              "ဂ",
+                              "ဃ",
+                              "င",
+                              "စ",
+                              "ဆ",
+                              "ဇ",
+                              "ဈ",
+                              "ဉ",
+                              "ည",
+                              "ဋ",
+                              "ဌ",
+                              "ဍ",
+                              "ဎ",
+                              "ဏ",
+                              "တ",
+                              "ထ",
+                              "ဒ",
+                              "ဓ",
+                              "န",
+                              "ပ",
+                              "ဖ",
+                              "ဗ",
+                              "ဘ",
+                              "မ",
+                              "ယ",
+                              "ရ",
+                              "လ",
+                              "ဝ",
+                              "သ",
+                              "ဟ",
+                              "ဠ",
+                              "အ",
+                              "အခြား",
+                            ];
+                            return (
+                              myanmarOrder.indexOf(a) - myanmarOrder.indexOf(b)
+                            );
+                          })
                           .map((letter) => (
                             <div key={letter} className="flex flex-col">
                               <div className="mb-2 border-b border-border/70 pb-1 text-xs font-extrabold text-accent">

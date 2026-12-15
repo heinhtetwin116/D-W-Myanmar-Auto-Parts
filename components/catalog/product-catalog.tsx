@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   keepPreviousData,
@@ -11,8 +11,16 @@ import { Empty, Input, Menu, Pagination, Select, Tag, Typography } from "antd";
 import ProductsBreadcrumb from "@/components/catalog/products-breadcrumb";
 import ProductCard from "@/components/catalog/product-card";
 import ProductGridSkeleton from "@/components/catalog/product-grid-skeleton";
-import { catalogQueryKey, fetchCatalog } from "@/lib/catalog/client";
-import type { CatalogFilters, CatalogLabels } from "@/types/index.type";
+import {
+  catalogQueryKey,
+  fetchCatalog,
+  fetchCatalogFilterOptions,
+} from "@/lib/catalog/client";
+import type {
+  CatalogFilterOptions,
+  CatalogFilters,
+  CatalogLabels,
+} from "@/types/index.type";
 import { toProductCardItem } from "@/lib/catalog/product-card-item";
 import { stockBadgeTone } from "@/lib/catalog/stock";
 
@@ -48,10 +56,10 @@ export default function ProductCatalog({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const isMyanmar = locale === "my";
   const search = searchParams.get("search") ?? "";
   const categoryId = searchParams.get("category") ?? "";
   const rawCategoryGroup = searchParams.get("group") ?? "";
-
   const categoryGroup: CatalogFilters["categoryGroup"] =
     rawCategoryGroup === "engine" ||
     rawCategoryGroup === "brakes" ||
@@ -59,13 +67,42 @@ export default function ProductCatalog({
     rawCategoryGroup === "other"
       ? rawCategoryGroup
       : undefined;
-
   const stock = searchParams.get("stock") ?? "";
   const sort = searchParams.get("sort") ?? "";
+  const attributeFilters = {
+    brand: searchParams.get("brand") ?? "",
+    carBrand: searchParams.get("carBrand") ?? "",
+    carName: searchParams.get("carName") ?? "",
+    year: searchParams.get("year") ?? "",
+    engine: searchParams.get("engine") ?? "",
+    position: searchParams.get("position") ?? "",
+    origin: searchParams.get("origin") ?? "",
+    size: searchParams.get("size") ?? "",
+  };
+  const [draftCarBrand, setDraftCarBrand] = useState(attributeFilters.carBrand);
+  const [draftCarName, setDraftCarName] = useState(attributeFilters.carName);
+  const [draftSize, setDraftSize] = useState(attributeFilters.size);
   const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
   const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const filters: CatalogFilters = {
+  // Fetch filter options in the background once, so opening a dropdown does
+  // not trigger a loading spinner or a separate request.
+  const { data: filterOptions } = useQuery<
+    CatalogFilterOptions & {
+      carBrands: string[];
+      carNames: string[];
+      sizes: string[];
+    }
+  >({
+    queryKey: ["catalog-filter-options"],
+    queryFn: fetchCatalogFilterOptions,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const filters: CatalogFilters & { size?: string } = {
+    locale: isMyanmar ? "my" : "en",
     search,
     category: categoryId,
     categoryGroup,
@@ -73,80 +110,223 @@ export default function ProductCatalog({
     sort,
     page,
     pageSize,
+    ...attributeFilters,
   };
 
-  // Shared cache entry with the results below: one network request total.
-  // keepPreviousData keeps the last count/categories visible while refetching.
   const { data: headerData } = useQuery({
     queryKey: catalogQueryKey(filters),
     queryFn: () => fetchCatalog(filters),
     placeholderData: keepPreviousData,
   });
 
-  const categories = [...(headerData?.categories ?? [])].sort((a, b) => {
-    const nameA = locale === "my" ? a.name_my : a.name_en;
-    const nameB = locale === "my" ? b.name_my : b.name_en;
-    return (nameA || "").localeCompare(nameB || "", locale);
-  });
+  const categories = headerData?.categories ?? [];
   const total = headerData?.total ?? 0;
 
   const pushParams = (updates: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
+    const hasUpdate = (key: string) =>
+      Object.prototype.hasOwnProperty.call(updates, key);
     const merged = {
-      search:
-        updates.search !== undefined ? updates.search : search || undefined,
-      category: Object.prototype.hasOwnProperty.call(updates, "category")
+      search: hasUpdate("search") ? updates.search : search || undefined,
+      category: hasUpdate("category")
         ? updates.category
         : categoryId || undefined,
-      group: Object.prototype.hasOwnProperty.call(updates, "group")
-        ? updates.group
-        : categoryGroup || undefined,
-      stock: updates.stock !== undefined ? updates.stock : stock || undefined,
-      sort: updates.sort !== undefined ? updates.sort : sort || undefined,
-      page: updates.page,
+      group: hasUpdate("group") ? updates.group : categoryGroup || undefined,
+      stock: hasUpdate("stock") ? updates.stock : stock || undefined,
+      sort: hasUpdate("sort") ? updates.sort : sort || undefined,
+      brand: hasUpdate("brand")
+        ? updates.brand
+        : attributeFilters.brand || undefined,
+      carBrand: hasUpdate("carBrand")
+        ? updates.carBrand
+        : attributeFilters.carBrand || undefined,
+      carName: hasUpdate("carName")
+        ? updates.carName
+        : attributeFilters.carName || undefined,
+      year: hasUpdate("year")
+        ? updates.year
+        : attributeFilters.year || undefined,
+      engine: hasUpdate("engine")
+        ? updates.engine
+        : attributeFilters.engine || undefined,
+      position: hasUpdate("position")
+        ? updates.position
+        : attributeFilters.position || undefined,
+      origin: hasUpdate("origin")
+        ? updates.origin
+        : attributeFilters.origin || undefined,
+      size: hasUpdate("size")
+        ? updates.size
+        : attributeFilters.size || undefined,
+      page: hasUpdate("page") ? updates.page : undefined,
     };
+
     if (merged.search) params.set("search", merged.search);
     if (merged.category) params.set("category", merged.category);
     if (merged.group) params.set("group", merged.group);
     if (merged.stock) params.set("stock", merged.stock);
     if (merged.sort) params.set("sort", merged.sort);
+    for (const key of [
+      "brand",
+      "carBrand",
+      "carName",
+      "year",
+      "engine",
+      "position",
+      "origin",
+      "size",
+    ] as const) {
+      if (merged[key]) params.set(key, merged[key]!);
+    }
     if (merged.page && merged.page !== "1") params.set("page", merged.page);
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
   };
 
+  const clearVehicleFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("carBrand");
+    params.delete("carName");
+    params.delete("size");
+    params.delete("page");
+    router.replace(
+      params.toString() ? `${pathname}?${params.toString()}` : pathname,
+      {
+        scroll: false,
+      },
+    );
+  };
+
   return (
-    <div>
+    <div className="pb-10">
       <ProductsBreadcrumb
         locale={locale}
         homeLabel={homeLabel}
         trail={[{ label: productsLabel }]}
       />
 
-      {/* Masthead */}
-      <header className="flex justify-between items-end border-b border-border py-8">
+      <header className="flex flex-col justify-between gap-4 border-b border-gray-200 py-7 sm:flex-row sm:items-end">
         <div>
-          <Title level={1} className="!mb-0 !text-3xl sm:!text-4xl">
+          <Title level={1} className="!mb-1 !text-3xl sm:!text-4xl">
             {title}
           </Title>
-          <Paragraph type="secondary" className="!mt-2 !mb-0">
+          <Paragraph type="secondary" className="!mb-0">
             {subtitle}
           </Paragraph>
         </div>
-        <Paragraph type="secondary" className="!mb-0 whitespace-nowrap">
-          <Text strong className="text-lg">
+        <div className="flex items-baseline gap-2 sm:pb-1">
+          <span className="text-2xl font-bold tracking-tight text-red-700">
             {total}
-          </Text>{" "}
-          {labels.productsFound}
-        </Paragraph>
+          </span>
+          <Text type="secondary">{labels.productsFound}</Text>
+        </div>
       </header>
 
-      <div className="flex flex-col gap-8 lg:flex-row py-8">
-        {/* Sidebar filters */}
+      {/* Simple, independent vehicle filters */}
+      <section className="mx-0 mt-6 w-full max-w-none px-0">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+          <h2 className="mb-4 text-sm font-semibold text-gray-800">
+            {isMyanmar ? "ကားအလိုက် စစ်ထုတ်ရန်" : "Vehicle filters"}
+          </h2>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="min-w-0">
+              <label className="mb-1 block text-xs font-medium text-gray-600">
+                {isMyanmar ? "ကားအမှတ်တံဆိပ်" : "Car Brand"}
+              </label>
+              <Select
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder={isMyanmar ? "Brand ရွေးပါ" : "Select car brand"}
+                className="w-full"
+                size="large"
+                value={draftCarBrand || undefined}
+                options={(filterOptions?.carBrands ?? []).map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                onChange={(value) => setDraftCarBrand(value || "")}
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label className="mb-1 block text-xs font-medium text-gray-600">
+                {isMyanmar ? "ကားအမည်" : "Car Name"}
+              </label>
+              <Select
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder={isMyanmar ? "ကားအမည်ရွေးပါ" : "Select car name"}
+                className="w-full"
+                size="large"
+                value={draftCarName || undefined}
+                options={(filterOptions?.carNames ?? []).map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                onChange={(value) => setDraftCarName(value || "")}
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label className="mb-1 block text-xs font-medium text-gray-600">
+                {isMyanmar ? "အရွယ်အစား" : "Size"}
+              </label>
+              <Select
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder={isMyanmar ? "Size ရွေးပါ" : "Select size"}
+                className="w-full"
+                size="large"
+                value={draftSize || undefined}
+                options={(filterOptions?.sizes ?? []).map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                onChange={(value) => setDraftSize(value || "")}
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 flex justify-end gap-2 border-t border-gray-100 pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setDraftCarBrand("");
+                setDraftCarName("");
+                setDraftSize("");
+                clearVehicleFilters();
+              }}
+              className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+            >
+              {isMyanmar ? "ရှင်းလင်းရန်" : "Clear"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                pushParams({
+                  carBrand: draftCarBrand || undefined,
+                  carName: draftCarName || undefined,
+                  size: draftSize || undefined,
+                  page: "1",
+                })
+              }
+              className="rounded-lg bg-red-700 px-5 py-2 text-sm font-medium text-white transition hover:bg-red-800"
+            >
+              {isMyanmar ? "စစ်ထုတ်ရန်" : "Filter"}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="flex flex-col gap-8 py-8 lg:flex-row">
         <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:h-fit lg:w-56">
-          <div className="space-y-8">
+          <div className="space-y-7">
             <div>
-              <Title level={4} className="!mb-2 pb-2 border-b border-border">
+              <Title level={4} className="!mb-2 border-b border-gray-200 pb-2">
                 {labels.filterByCategories}
               </Title>
               <div className="max-h-[50vh] overflow-y-auto pr-1">
@@ -162,18 +342,21 @@ export default function ProductCatalog({
                     })
                   }
                   items={[
-                    { key: "all", label: labels.allCategories },
-                    ...categories.map((c) => ({
-                      key: c.id,
-                      label: locale === "my" ? c.name_my : c.name_en,
+                    {
+                      key: "all",
+                      label: `${labels.allCategories} (${headerData?.allProductCount ?? total})`,
+                    },
+                    ...categories.map((category) => ({
+                      key: category.id,
+                      label: `${isMyanmar ? category.name_my : category.name_en} (${category.product_count ?? 0})`,
                     })),
                   ]}
                 />
               </div>
             </div>
             <div>
-              <Title level={4} className="!mb-2 pb-2 border-b border-border">
-                {locale === "my" ? "ပစ္စည်းအုပ်စု" : "Product Groups"}
+              <Title level={4} className="!mb-2 border-b border-gray-200 pb-2">
+                {isMyanmar ? "ပစ္စည်းအုပ်စု" : "Product groups"}
               </Title>
               <Menu
                 mode="inline"
@@ -188,29 +371,23 @@ export default function ProductCatalog({
                 items={[
                   {
                     key: "group-all",
-                    label: locale === "my" ? "အားလုံး" : "All Groups",
+                    label: isMyanmar ? "အားလုံး" : "All groups",
                   },
-                  {
-                    key: "engine",
-                    label: locale === "my" ? "အင်ဂျင်" : "Engine",
-                  },
-                  {
-                    key: "brakes",
-                    label: locale === "my" ? "ဘရိတ်" : "Brakes",
-                  },
+                  { key: "engine", label: isMyanmar ? "အင်ဂျင်" : "Engine" },
+                  { key: "brakes", label: isMyanmar ? "ဘရိတ်" : "Brakes" },
                   {
                     key: "suspension",
-                    label: locale === "my" ? "ဆိုင်းထိန်းစနစ်" : "Suspension",
+                    label: isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension",
                   },
                   {
                     key: "other",
-                    label: locale === "my" ? "အခြားပစ္စည်းများ" : "Other Parts",
+                    label: isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts",
                   },
                 ]}
               />
             </div>
             <div>
-              <Title level={4} className="!mb-2 pb-2 border-b border-border">
+              <Title level={4} className="!mb-2 border-b border-gray-200 pb-2">
                 {labels.stockStatus}
               </Title>
               <Menu
@@ -223,25 +400,27 @@ export default function ProductCatalog({
                   })
                 }
                 items={[
-                  { value: "all", label: labels.allStatus },
-                  { value: "in_stock", label: labels.inStock },
-                  { value: "low_stock", label: labels.lowStock },
-                  { value: "out_of_stock", label: labels.outOfStock },
-                ].map((item) => ({ key: item.value, label: item.label }))}
+                  { key: "all", label: labels.allStatus },
+                  { key: "in_stock", label: labels.inStock },
+                  { key: "low_stock", label: labels.lowStock },
+                  { key: "out_of_stock", label: labels.outOfStock },
+                ]}
               />
             </div>
           </div>
         </aside>
 
-        {/* Product grid */}
-        <section className="flex-1 min-w-0">
-          <div className="mb-6">
+        <section className="min-w-0 flex-1">
+          <div className="mb-5">
             <Input.Search
-              placeholder={labels.searchPlaceholder}
+              placeholder={
+                isMyanmar
+                  ? "ပစ္စည်းအမည်၊ Item Code သို့မဟုတ် OEM No. ဖြင့် ရှာရန်"
+                  : "Search by product name, item code or OEM No."
+              }
               defaultValue={search}
               key={search}
               allowClear
-              enterButton
               size="large"
               onSearch={(value) =>
                 pushParams({ search: value || undefined, page: "1" })
@@ -249,7 +428,7 @@ export default function ProductCatalog({
             />
           </div>
 
-          <div className="mb-6 flex flex-col items-start justify-between gap-4 pb-5 sm:flex-row sm:items-center border-b border-border">
+          <div className="mb-6 flex flex-col items-start justify-between gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center">
             <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
               <Text
                 strong
@@ -258,23 +437,21 @@ export default function ProductCatalog({
               >
                 {labels.popular}:
               </Text>
-              {categories.slice(0, 5).map((c) => {
-                const label = locale === "my" ? c.name_my : c.name_en;
-                const checked = categoryId === c.id;
+              {categories.slice(0, 5).map((category) => {
+                const label = isMyanmar ? category.name_my : category.name_en;
+                const checked = categoryId === category.id;
                 return (
                   <CheckableTag
-                    key={c.id}
+                    key={category.id}
                     checked={checked}
                     onChange={() =>
                       pushParams({
-                        category: checked ? undefined : c.id,
+                        category: checked ? undefined : category.id,
                         page: "1",
                       })
                     }
                     className={
-                      checked
-                        ? "!bg-accent !text-accent-foreground !border-accent"
-                        : ""
+                      checked ? "!border-red-700 !bg-red-700 !text-white" : ""
                     }
                   >
                     {label}
@@ -317,16 +494,16 @@ function CatalogResults({
 }: {
   locale: string;
   labels: CatalogLabels;
-  filters: CatalogFilters;
+  filters: CatalogFilters & { size?: string };
 }) {
   const router = useRouter();
   const pathname = usePathname();
-
   const { data } = useSuspenseQuery({
     queryKey: catalogQueryKey(filters),
     queryFn: () => fetchCatalog(filters),
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
   });
-
   const { products, total } = data;
 
   if (products.length === 0) {
@@ -365,6 +542,18 @@ function CatalogResults({
                 params.set("group", filters.categoryGroup);
               if (filters.stock) params.set("stock", filters.stock);
               if (filters.sort) params.set("sort", filters.sort);
+              for (const key of [
+                "brand",
+                "carBrand",
+                "carName",
+                "year",
+                "engine",
+                "position",
+                "origin",
+                "size",
+              ] as const) {
+                if (filters[key]) params.set(key, filters[key]!);
+              }
               if (nextPage !== 1) params.set("page", String(nextPage));
               const query = params.toString();
               router.push(query ? `${pathname}?${query}` : pathname);
