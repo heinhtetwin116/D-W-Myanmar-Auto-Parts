@@ -14,9 +14,16 @@ import { CATALOG_PAGE_SIZE, CATALOG_PAGE_SIZE_MAX } from "@/lib/constants";
 export const revalidate = 60;
 
 const STOCK_VALUES: StockFilter[] = ["in_stock", "low_stock", "out_of_stock"];
-const SORT_VALUES: ProductSort[] = ["name", "price_asc", "price_desc", "newest"];
+const SORT_VALUES: ProductSort[] = [
+  "name",
+  "price_asc",
+  "price_desc",
+  "newest",
+];
 
-function parseParams(searchParams: URLSearchParams): CatalogSearchParams & { size?: string } {
+function parseParams(
+  searchParams: URLSearchParams,
+): CatalogSearchParams & { size?: string } {
   const categoryId = searchParams.get("category") ?? undefined;
   const search = searchParams.get("search") ?? undefined;
   const rawStock = searchParams.get("stock") ?? "";
@@ -35,7 +42,9 @@ function parseParams(searchParams: URLSearchParams): CatalogSearchParams & { siz
     10,
   );
   const pageSize =
-    Number.isFinite(rawLimit) && rawLimit > 0 && rawLimit <= CATALOG_PAGE_SIZE_MAX
+    Number.isFinite(rawLimit) &&
+    rawLimit > 0 &&
+    rawLimit <= CATALOG_PAGE_SIZE_MAX
       ? rawLimit
       : CATALOG_PAGE_SIZE;
 

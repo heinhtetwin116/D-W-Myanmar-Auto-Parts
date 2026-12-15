@@ -1,7 +1,11 @@
 /**
  * Client-side catalog API layer for TanStack Query.
  */
-import type { CatalogFilterOptions, CatalogFilters, CatalogResult } from "@/types/index.type";
+import type {
+  CatalogFilterOptions,
+  CatalogFilters,
+  CatalogResult,
+} from "@/types/index.type";
 
 export function catalogQueryKey(filters: CatalogFilters & { size?: string }) {
   return [
@@ -27,7 +31,9 @@ export function catalogQueryKey(filters: CatalogFilters & { size?: string }) {
   ] as const;
 }
 
-export function catalogSearchParams(filters: CatalogFilters & { size?: string }): URLSearchParams {
+export function catalogSearchParams(
+  filters: CatalogFilters & { size?: string },
+): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.search) params.set("search", filters.search);
   if (filters.category) params.set("category", filters.category);
@@ -69,12 +75,13 @@ export async function fetchCatalog(
   return response.json() as Promise<CatalogResult>;
 }
 
-
 /**
  * Fetch the available filter dropdown values from the catalog API.
  * The API returns ERPNext-backed facet values when called with facets=1.
  */
-export async function fetchCatalogFilterOptions(): Promise<CatalogFilterOptions & { carModels: string[]; sizes: string[] }> {
+export async function fetchCatalogFilterOptions(): Promise<
+  CatalogFilterOptions & { carModels: string[]; sizes: string[] }
+> {
   const params = new URLSearchParams({ facets: "1" });
   const path = `/api/products?${params.toString()}`;
   const baseUrl =
@@ -84,8 +91,12 @@ export async function fetchCatalogFilterOptions(): Promise<CatalogFilterOptions 
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(`Catalog filter options request failed: ${response.status}`);
+    throw new Error(
+      `Catalog filter options request failed: ${response.status}`,
+    );
   }
 
-  return response.json() as Promise<CatalogFilterOptions & { carModels: string[]; sizes: string[] }>;
+  return response.json() as Promise<
+    CatalogFilterOptions & { carModels: string[]; sizes: string[] }
+  >;
 }

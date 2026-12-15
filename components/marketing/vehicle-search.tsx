@@ -16,7 +16,8 @@ const COPY = {
   en: {
     eyebrow: "VEHICLE PARTS FINDER",
     title: "Find the Right Parts for Your Vehicle",
-    subtitle: "Select your vehicle details to find compatible parts in our catalog.",
+    subtitle:
+      "Select your vehicle details to find compatible parts in our catalog.",
     brand: "Car Brand",
     name: "Car Name",
     size: "Size",
@@ -30,7 +31,8 @@ const COPY = {
   my: {
     eyebrow: "ယာဉ်အမျိုးအစားအလိုက် ပစ္စည်းရှာရန်",
     title: "သင့်ကားအတွက် သင့်တော်သော ပစ္စည်းများကို ရှာဖွေပါ",
-    subtitle: "ကားအချက်အလက်များကို ရွေးချယ်ပြီး သက်ဆိုင်ရာပစ္စည်းများကို ရှာဖွေပါ။",
+    subtitle:
+      "ကားအချက်အလက်များကို ရွေးချယ်ပြီး သက်ဆိုင်ရာပစ္စည်းများကို ရှာဖွေပါ။",
     brand: "ကားအမှတ်တံဆိပ်",
     name: "ကားအမျိုးအစား",
     size: "အရွယ်အစား",
@@ -136,7 +138,6 @@ export default function VehicleSearch({ locale }: Props) {
     setSize("");
   }
 
-
   return (
     <section className="relative border-b border-border bg-gradient-to-b from-background to-card/70 py-14 md:py-16">
       <div className="mx-auto max-w-7xl px-5 md:px-6">
@@ -164,7 +165,10 @@ export default function VehicleSearch({ locale }: Props) {
               {t.loading}
             </p>
           ) : failed || !hasOptions ? (
-            <p role="status" className="rounded-xl border border-red-200 bg-red-50 px-4 py-5 text-center text-sm text-red-700">
+            <p
+              role="status"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-5 text-center text-sm text-red-700"
+            >
               {t.error}
             </p>
           ) : (
@@ -193,9 +197,7 @@ export default function VehicleSearch({ locale }: Props) {
               </div>
 
               <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-border pt-5 sm:flex-row">
-                <p className="text-xs text-muted-foreground">
-                  {t.hint}
-                </p>
+                <p className="text-xs text-muted-foreground">{t.hint}</p>
                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                   <button
                     type="button"

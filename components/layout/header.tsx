@@ -73,9 +73,40 @@ const Header = () => {
       (locale === "my" ? category.name_my : category.name_en) ||
       category.name_en;
     const myanmarAlphabet = [
-      "က", "ခ", "ဂ", "ဃ", "င", "စ", "ဆ", "ဇ", "ဈ", "ဉ", "ည",
-      "ဋ", "ဌ", "ဍ", "ဎ", "ဏ", "တ", "ထ", "ဒ", "ဓ", "န", "ပ",
-      "ဖ", "ဗ", "ဘ", "မ", "ယ", "ရ", "လ", "ဝ", "သ", "ဟ", "ဠ", "အ",
+      "က",
+      "ခ",
+      "ဂ",
+      "ဃ",
+      "င",
+      "စ",
+      "ဆ",
+      "ဇ",
+      "ဈ",
+      "ဉ",
+      "ည",
+      "ဋ",
+      "ဌ",
+      "ဍ",
+      "ဎ",
+      "ဏ",
+      "တ",
+      "ထ",
+      "ဒ",
+      "ဓ",
+      "န",
+      "ပ",
+      "ဖ",
+      "ဗ",
+      "ဘ",
+      "မ",
+      "ယ",
+      "ရ",
+      "လ",
+      "ဝ",
+      "သ",
+      "ဟ",
+      "ဠ",
+      "အ",
     ];
 
     const sorted = [...categories].sort((a, b) =>
@@ -86,9 +117,14 @@ const Header = () => {
 
     return sorted.reduce<Record<string, typeof categories>>((acc, category) => {
       const firstChar = Array.from(getCategoryName(category).trim())[0] ?? "";
-      const letter = locale === "my"
-        ? myanmarAlphabet.includes(firstChar) ? firstChar : "အခြား"
-        : /[A-Z]/.test(firstChar.toUpperCase()) ? firstChar.toUpperCase() : "#";
+      const letter =
+        locale === "my"
+          ? myanmarAlphabet.includes(firstChar)
+            ? firstChar
+            : "အခြား"
+          : /[A-Z]/.test(firstChar.toUpperCase())
+            ? firstChar.toUpperCase()
+            : "#";
       if (!acc[letter]) acc[letter] = [];
       acc[letter].push(category);
       return acc;
@@ -447,11 +483,45 @@ const Header = () => {
                           .sort((a, b) => {
                             if (locale !== "my") return a.localeCompare(b);
                             const myanmarOrder = [
-                              "က", "ခ", "ဂ", "ဃ", "င", "စ", "ဆ", "ဇ", "ဈ", "ဉ", "ည",
-                              "ဋ", "ဌ", "ဍ", "ဎ", "ဏ", "တ", "ထ", "ဒ", "ဓ", "န", "ပ",
-                              "ဖ", "ဗ", "ဘ", "မ", "ယ", "ရ", "လ", "ဝ", "သ", "ဟ", "ဠ", "အ", "အခြား",
+                              "က",
+                              "ခ",
+                              "ဂ",
+                              "ဃ",
+                              "င",
+                              "စ",
+                              "ဆ",
+                              "ဇ",
+                              "ဈ",
+                              "ဉ",
+                              "ည",
+                              "ဋ",
+                              "ဌ",
+                              "ဍ",
+                              "ဎ",
+                              "ဏ",
+                              "တ",
+                              "ထ",
+                              "ဒ",
+                              "ဓ",
+                              "န",
+                              "ပ",
+                              "ဖ",
+                              "ဗ",
+                              "ဘ",
+                              "မ",
+                              "ယ",
+                              "ရ",
+                              "လ",
+                              "ဝ",
+                              "သ",
+                              "ဟ",
+                              "ဠ",
+                              "အ",
+                              "အခြား",
                             ];
-                            return myanmarOrder.indexOf(a) - myanmarOrder.indexOf(b);
+                            return (
+                              myanmarOrder.indexOf(a) - myanmarOrder.indexOf(b)
+                            );
                           })
                           .map((letter) => (
                             <div key={letter} className="flex flex-col">

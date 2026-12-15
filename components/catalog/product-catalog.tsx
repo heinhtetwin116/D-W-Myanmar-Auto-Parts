@@ -7,18 +7,7 @@ import {
   useQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import {
-  Empty,
-  Input,
-  Menu,
-  Pagination,
-  Select,
-  Tag,
-  Typography,
-} from "antd";
-import {
-  CarOutlined,
-} from "@ant-design/icons";
+import { Empty, Input, Menu, Pagination, Select, Tag, Typography } from "antd";
 import ProductsBreadcrumb from "@/components/catalog/products-breadcrumb";
 import ProductCard from "@/components/catalog/product-card";
 import ProductGridSkeleton from "@/components/catalog/product-grid-skeleton";
@@ -66,7 +55,6 @@ export default function ProductCatalog({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  
 
   const isMyanmar = locale === "my";
   const search = searchParams.get("search") ?? "";
@@ -99,14 +87,19 @@ export default function ProductCatalog({
 
   // Fetch filter options in the background once, so opening a dropdown does
   // not trigger a loading spinner or a separate request.
-  const { data: filterOptions } =
-    useQuery<CatalogFilterOptions & { carBrands: string[]; carNames: string[]; sizes: string[] }>({
-      queryKey: ["catalog-filter-options"],
-      queryFn: fetchCatalogFilterOptions,
-      staleTime: 10 * 60 * 1000,
-      gcTime: 30 * 60 * 1000,
-      refetchOnWindowFocus: false,
-    });
+  const { data: filterOptions } = useQuery<
+    CatalogFilterOptions & {
+      carBrands: string[];
+      carNames: string[];
+      sizes: string[];
+    }
+  >({
+    queryKey: ["catalog-filter-options"],
+    queryFn: fetchCatalogFilterOptions,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
 
   const filters: CatalogFilters & { size?: string } = {
     locale: isMyanmar ? "my" : "en",
@@ -135,18 +128,36 @@ export default function ProductCatalog({
       Object.prototype.hasOwnProperty.call(updates, key);
     const merged = {
       search: hasUpdate("search") ? updates.search : search || undefined,
-      category: hasUpdate("category") ? updates.category : categoryId || undefined,
+      category: hasUpdate("category")
+        ? updates.category
+        : categoryId || undefined,
       group: hasUpdate("group") ? updates.group : categoryGroup || undefined,
       stock: hasUpdate("stock") ? updates.stock : stock || undefined,
       sort: hasUpdate("sort") ? updates.sort : sort || undefined,
-      brand: hasUpdate("brand") ? updates.brand : attributeFilters.brand || undefined,
-      carBrand: hasUpdate("carBrand") ? updates.carBrand : attributeFilters.carBrand || undefined,
-      carName: hasUpdate("carName") ? updates.carName : attributeFilters.carName || undefined,
-      year: hasUpdate("year") ? updates.year : attributeFilters.year || undefined,
-      engine: hasUpdate("engine") ? updates.engine : attributeFilters.engine || undefined,
-      position: hasUpdate("position") ? updates.position : attributeFilters.position || undefined,
-      origin: hasUpdate("origin") ? updates.origin : attributeFilters.origin || undefined,
-      size: hasUpdate("size") ? updates.size : attributeFilters.size || undefined,
+      brand: hasUpdate("brand")
+        ? updates.brand
+        : attributeFilters.brand || undefined,
+      carBrand: hasUpdate("carBrand")
+        ? updates.carBrand
+        : attributeFilters.carBrand || undefined,
+      carName: hasUpdate("carName")
+        ? updates.carName
+        : attributeFilters.carName || undefined,
+      year: hasUpdate("year")
+        ? updates.year
+        : attributeFilters.year || undefined,
+      engine: hasUpdate("engine")
+        ? updates.engine
+        : attributeFilters.engine || undefined,
+      position: hasUpdate("position")
+        ? updates.position
+        : attributeFilters.position || undefined,
+      origin: hasUpdate("origin")
+        ? updates.origin
+        : attributeFilters.origin || undefined,
+      size: hasUpdate("size")
+        ? updates.size
+        : attributeFilters.size || undefined,
       page: hasUpdate("page") ? updates.page : undefined,
     };
 
@@ -156,7 +167,14 @@ export default function ProductCatalog({
     if (merged.stock) params.set("stock", merged.stock);
     if (merged.sort) params.set("sort", merged.sort);
     for (const key of [
-      "brand", "carBrand", "carName", "year", "engine", "position", "origin", "size",
+      "brand",
+      "carBrand",
+      "carName",
+      "year",
+      "engine",
+      "position",
+      "origin",
+      "size",
     ] as const) {
       if (merged[key]) params.set(key, merged[key]!);
     }
@@ -171,9 +189,12 @@ export default function ProductCatalog({
     params.delete("carName");
     params.delete("size");
     params.delete("page");
-    router.replace(params.toString() ? `${pathname}?${params.toString()}` : pathname, {
-      scroll: false,
-    });
+    router.replace(
+      params.toString() ? `${pathname}?${params.toString()}` : pathname,
+      {
+        scroll: false,
+      },
+    );
   };
 
   return (
@@ -194,7 +215,9 @@ export default function ProductCatalog({
           </Paragraph>
         </div>
         <div className="flex items-baseline gap-2 sm:pb-1">
-          <span className="text-2xl font-bold tracking-tight text-red-700">{total}</span>
+          <span className="text-2xl font-bold tracking-tight text-red-700">
+            {total}
+          </span>
           <Text type="secondary">{labels.productsFound}</Text>
         </div>
       </header>
@@ -219,7 +242,10 @@ export default function ProductCatalog({
                 className="w-full"
                 size="large"
                 value={draftCarBrand || undefined}
-                options={(filterOptions?.carBrands ?? []).map((value) => ({ value, label: value }))}
+                options={(filterOptions?.carBrands ?? []).map((value) => ({
+                  value,
+                  label: value,
+                }))}
                 onChange={(value) => setDraftCarBrand(value || "")}
               />
             </div>
@@ -236,7 +262,10 @@ export default function ProductCatalog({
                 className="w-full"
                 size="large"
                 value={draftCarName || undefined}
-                options={(filterOptions?.carNames ?? []).map((value) => ({ value, label: value }))}
+                options={(filterOptions?.carNames ?? []).map((value) => ({
+                  value,
+                  label: value,
+                }))}
                 onChange={(value) => setDraftCarName(value || "")}
               />
             </div>
@@ -253,7 +282,10 @@ export default function ProductCatalog({
                 className="w-full"
                 size="large"
                 value={draftSize || undefined}
-                options={(filterOptions?.sizes ?? []).map((value) => ({ value, label: value }))}
+                options={(filterOptions?.sizes ?? []).map((value) => ({
+                  value,
+                  label: value,
+                }))}
                 onChange={(value) => setDraftSize(value || "")}
               />
             </div>
@@ -274,12 +306,14 @@ export default function ProductCatalog({
             </button>
             <button
               type="button"
-              onClick={() => pushParams({
-                carBrand: draftCarBrand || undefined,
-                carName: draftCarName || undefined,
-                size: draftSize || undefined,
-                page: "1",
-              })}
+              onClick={() =>
+                pushParams({
+                  carBrand: draftCarBrand || undefined,
+                  carName: draftCarName || undefined,
+                  size: draftSize || undefined,
+                  page: "1",
+                })
+              }
               className="rounded-lg bg-red-700 px-5 py-2 text-sm font-medium text-white transition hover:bg-red-800"
             >
               {isMyanmar ? "စစ်ထုတ်ရန်" : "Filter"}
@@ -301,7 +335,8 @@ export default function ProductCatalog({
                   selectedKeys={[categoryId || "all"]}
                   onSelect={(info) =>
                     pushParams({
-                      category: info.key === "all" ? undefined : String(info.key),
+                      category:
+                        info.key === "all" ? undefined : String(info.key),
                       group: "",
                       page: "1",
                     })
@@ -334,11 +369,20 @@ export default function ProductCatalog({
                   })
                 }
                 items={[
-                  { key: "group-all", label: isMyanmar ? "အားလုံး" : "All groups" },
+                  {
+                    key: "group-all",
+                    label: isMyanmar ? "အားလုံး" : "All groups",
+                  },
                   { key: "engine", label: isMyanmar ? "အင်ဂျင်" : "Engine" },
                   { key: "brakes", label: isMyanmar ? "ဘရိတ်" : "Brakes" },
-                  { key: "suspension", label: isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension" },
-                  { key: "other", label: isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts" },
+                  {
+                    key: "suspension",
+                    label: isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension",
+                  },
+                  {
+                    key: "other",
+                    label: isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts",
+                  },
                 ]}
               />
             </div>
@@ -378,13 +422,19 @@ export default function ProductCatalog({
               key={search}
               allowClear
               size="large"
-              onSearch={(value) => pushParams({ search: value || undefined, page: "1" })}
+              onSearch={(value) =>
+                pushParams({ search: value || undefined, page: "1" })
+              }
             />
           </div>
 
           <div className="mb-6 flex flex-col items-start justify-between gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center">
             <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
-              <Text strong type="secondary" className="shrink-0 text-xs uppercase tracking-wide">
+              <Text
+                strong
+                type="secondary"
+                className="shrink-0 text-xs uppercase tracking-wide"
+              >
                 {labels.popular}:
               </Text>
               {categories.slice(0, 5).map((category) => {
@@ -394,8 +444,15 @@ export default function ProductCatalog({
                   <CheckableTag
                     key={category.id}
                     checked={checked}
-                    onChange={() => pushParams({ category: checked ? undefined : category.id, page: "1" })}
-                    className={checked ? "!border-red-700 !bg-red-700 !text-white" : ""}
+                    onChange={() =>
+                      pushParams({
+                        category: checked ? undefined : category.id,
+                        page: "1",
+                      })
+                    }
+                    className={
+                      checked ? "!border-red-700 !bg-red-700 !text-white" : ""
+                    }
                   >
                     {label}
                   </CheckableTag>
@@ -406,7 +463,12 @@ export default function ProductCatalog({
               className="shrink-0"
               value={sort || "name"}
               style={{ width: 160 }}
-              onChange={(value) => pushParams({ sort: value === "name" ? undefined : value, page: "1" })}
+              onChange={(value) =>
+                pushParams({
+                  sort: value === "name" ? undefined : value,
+                  page: "1",
+                })
+              }
               options={[
                 { value: "name", label: labels.sortName },
                 { value: "price_asc", label: labels.sortPriceAsc },
@@ -476,7 +538,8 @@ function CatalogResults({
               const params = new URLSearchParams();
               if (filters.search) params.set("search", filters.search);
               if (filters.category) params.set("category", filters.category);
-              if (filters.categoryGroup) params.set("group", filters.categoryGroup);
+              if (filters.categoryGroup)
+                params.set("group", filters.categoryGroup);
               if (filters.stock) params.set("stock", filters.stock);
               if (filters.sort) params.set("sort", filters.sort);
               for (const key of [

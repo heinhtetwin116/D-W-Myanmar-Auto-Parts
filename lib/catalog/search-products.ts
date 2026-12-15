@@ -36,12 +36,46 @@ const CHUNK_SIZE = 100;
 const SPEC_SEARCH_CHUNK_SIZE = 25;
 
 const MYANMAR_ALPHABET = [
-  "က", "ခ", "ဂ", "ဃ", "င", "စ", "ဆ", "ဇ", "ဈ", "ဉ", "ည",
-  "ဋ", "ဌ", "ဍ", "ဎ", "ဏ", "တ", "ထ", "ဒ", "ဓ", "န", "ပ",
-  "ဖ", "ဗ", "ဘ", "မ", "ယ", "ရ", "လ", "ဝ", "သ", "ဟ", "ဠ", "အ",
+  "က",
+  "ခ",
+  "ဂ",
+  "ဃ",
+  "င",
+  "စ",
+  "ဆ",
+  "ဇ",
+  "ဈ",
+  "ဉ",
+  "ည",
+  "ဋ",
+  "ဌ",
+  "ဍ",
+  "ဎ",
+  "ဏ",
+  "တ",
+  "ထ",
+  "ဒ",
+  "ဓ",
+  "န",
+  "ပ",
+  "ဖ",
+  "ဗ",
+  "ဘ",
+  "မ",
+  "ယ",
+  "ရ",
+  "လ",
+  "ဝ",
+  "သ",
+  "ဟ",
+  "ဠ",
+  "အ",
 ];
 
-function sortCategoriesByLocale(categories: Category[], locale: string): Category[] {
+function sortCategoriesByLocale(
+  categories: Category[],
+  locale: string,
+): Category[] {
   return [...categories].sort((a, b) => {
     const nameA = (locale === "my" ? a.name_my : a.name_en)?.trim() || "";
     const nameB = (locale === "my" ? b.name_my : b.name_en)?.trim() || "";
@@ -64,9 +98,10 @@ const PREFERRED_PRICE_LIST = "Standard Selling";
 
 type ItemGroupCountRow = Pick<ERPNextItem, "name" | "item_group">;
 
-let itemGroupCountCache:
-  | { expiresAt: number; value: Record<string, number> }
-  | null = null;
+let itemGroupCountCache: {
+  expiresAt: number;
+  value: Record<string, number>;
+} | null = null;
 let itemGroupCountPending: Promise<Record<string, number>> | null = null;
 
 /**
@@ -450,9 +485,23 @@ const SPEC_FILTERS = {
   carName: ["Car Name"],
   model: ["Model"],
   year: ["year", "Year", "model year", "Model Year"],
-  engine: ["engine", "Engine", "engine type", "Engine Type", "engine model", "Engine Model"],
+  engine: [
+    "engine",
+    "Engine",
+    "engine type",
+    "Engine Type",
+    "engine model",
+    "Engine Model",
+  ],
   position: ["position", "Position", "side", "Side", "location", "Location"],
-  origin: ["origin", "Origin", "country of origin", "Country of Origin", "purchase country", "Purchase Country"],
+  origin: [
+    "origin",
+    "Origin",
+    "country of origin",
+    "Country of Origin",
+    "purchase country",
+    "Purchase Country",
+  ],
   size: ["Size"],
 } as const;
 
@@ -483,8 +532,9 @@ async function filterCodesBySpecifications(
   erpnext: ERPNextClient,
   filters: Partial<Record<SpecFilterKey, string | undefined>>,
 ): Promise<string[] | null> {
-  const active = (Object.entries(filters) as [SpecFilterKey, string | undefined][])
-    .filter(([, value]) => Boolean(value?.trim()));
+  const active = (
+    Object.entries(filters) as [SpecFilterKey, string | undefined][]
+  ).filter(([, value]) => Boolean(value?.trim()));
   if (active.length === 0) return null;
 
   const resultSets = await Promise.all(
@@ -497,18 +547,19 @@ async function filterCodesBySpecifications(
       if (key !== "origin") return specCodes;
 
       // ERPNext also stores origin directly on Item.country_of_origin.
-      const originItems = await erpnext.listDocuments<Pick<ERPNextItem, "name">>(
-        "Item",
-        {
-          fields: ["name"],
-          filters: [
-            ["disabled", "=", 0],
-            ["country_of_origin", "like", `%${value!.trim()}%`],
-          ],
-          limitPageLength: MAX_LIST_IDS,
-        },
-      );
-      return [...new Set([...specCodes, ...originItems.map((item) => item.name)])];
+      const originItems = await erpnext.listDocuments<
+        Pick<ERPNextItem, "name">
+      >("Item", {
+        fields: ["name"],
+        filters: [
+          ["disabled", "=", 0],
+          ["country_of_origin", "like", `%${value!.trim()}%`],
+        ],
+        limitPageLength: MAX_LIST_IDS,
+      });
+      return [
+        ...new Set([...specCodes, ...originItems.map((item) => item.name)]),
+      ];
     }),
   );
   if (resultSets.length === 1) return resultSets[0];
@@ -521,7 +572,6 @@ async function filterCodesBySpecifications(
   }
   return [...intersection];
 }
-
 
 /**
  * Load independent vehicle filter values from Item Specification.
@@ -536,49 +586,59 @@ type CatalogFilterOptionValues = {
   engines: string[];
 };
 
-let catalogFilterOptionsCache:
-  | { expiresAt: number; value: CatalogFilterOptionValues }
-  | null = null;
-let catalogFilterOptionsPending: Promise<CatalogFilterOptionValues> | null = null;
+let catalogFilterOptionsCache: {
+  expiresAt: number;
+  value: CatalogFilterOptionValues;
+} | null = null;
+let catalogFilterOptionsPending: Promise<CatalogFilterOptionValues> | null =
+  null;
 
-function sortedSpecValues(rows: Array<{ attribute_value?: string | null }>): string[] {
-  return [...new Set(
-    rows
-      .map((row) => row.attribute_value?.trim())
-      .filter((value): value is string => Boolean(value)),
-  )].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+function sortedSpecValues(
+  rows: Array<{ attribute_value?: string | null }>,
+): string[] {
+  return [
+    ...new Set(
+      rows
+        .map((row) => row.attribute_value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 }
 
 export async function getCatalogFilterOptions(): Promise<CatalogFilterOptionValues> {
-  if (catalogFilterOptionsCache && catalogFilterOptionsCache.expiresAt > Date.now()) {
+  if (
+    catalogFilterOptionsCache &&
+    catalogFilterOptionsCache.expiresAt > Date.now()
+  ) {
     return catalogFilterOptionsCache.value;
   }
   if (catalogFilterOptionsPending) return catalogFilterOptionsPending;
 
   catalogFilterOptionsPending = (async () => {
     const erpnext = createERPNextClient();
-    const [carBrandRows, carNameRows, carModelRows, sizeRows] = await Promise.all([
-      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-        fields: ["attribute_value"],
-        filters: [["attribute_name", "in", [...SPEC_FILTERS.carBrand]]],
-        limitPageLength: MAX_LIST_IDS,
-      }),
-      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-        fields: ["attribute_value"],
-        filters: [["attribute_name", "in", [...SPEC_FILTERS.carName]]],
-        limitPageLength: MAX_LIST_IDS,
-      }),
-      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-        fields: ["attribute_value"],
-        filters: [["attribute_name", "in", [...SPEC_FILTERS.model]]],
-        limitPageLength: MAX_LIST_IDS,
-      }),
-      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-        fields: ["attribute_value"],
-        filters: [["attribute_name", "in", [...SPEC_FILTERS.size]]],
-        limitPageLength: MAX_LIST_IDS,
-      }),
-    ]);
+    const [carBrandRows, carNameRows, carModelRows, sizeRows] =
+      await Promise.all([
+        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+          fields: ["attribute_value"],
+          filters: [["attribute_name", "in", [...SPEC_FILTERS.carBrand]]],
+          limitPageLength: MAX_LIST_IDS,
+        }),
+        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+          fields: ["attribute_value"],
+          filters: [["attribute_name", "in", [...SPEC_FILTERS.carName]]],
+          limitPageLength: MAX_LIST_IDS,
+        }),
+        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+          fields: ["attribute_value"],
+          filters: [["attribute_name", "in", [...SPEC_FILTERS.model]]],
+          limitPageLength: MAX_LIST_IDS,
+        }),
+        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+          fields: ["attribute_value"],
+          filters: [["attribute_name", "in", [...SPEC_FILTERS.size]]],
+          limitPageLength: MAX_LIST_IDS,
+        }),
+      ]);
 
     const result: CatalogFilterOptionValues = {
       carBrands: sortedSpecValues(carBrandRows),
@@ -799,7 +859,11 @@ export async function searchProducts(
     const limitedFilterCodes = specificationMatchedCodes.slice(0, MAX_LIST_IDS);
     const filterCodeChunks: string[][] = [];
 
-    for (let i = 0; i < limitedFilterCodes.length; i += SPEC_SEARCH_CHUNK_SIZE) {
+    for (
+      let i = 0;
+      i < limitedFilterCodes.length;
+      i += SPEC_SEARCH_CHUNK_SIZE
+    ) {
       filterCodeChunks.push(
         limitedFilterCodes.slice(i, i + SPEC_SEARCH_CHUNK_SIZE),
       );
@@ -866,8 +930,12 @@ export async function searchProducts(
   );
 
   const [pageStockMap, pagePriceMap] = await Promise.all([
-    stockMap.size > 0 ? Promise.resolve(stockMap) : fetchStockMap(erpnext, pageIds),
-    priceMap.size > 0 ? Promise.resolve(priceMap) : fetchPriceMap(erpnext, pageIds),
+    stockMap.size > 0
+      ? Promise.resolve(stockMap)
+      : fetchStockMap(erpnext, pageIds),
+    priceMap.size > 0
+      ? Promise.resolve(priceMap)
+      : fetchPriceMap(erpnext, pageIds),
   ]);
   stockMap = pageStockMap;
   priceMap = pagePriceMap;
