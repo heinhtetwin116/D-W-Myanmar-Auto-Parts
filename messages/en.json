@@ -106,13 +106,15 @@
   "about": {
     "hero": {
       "eyebrow": "ABOUT D&W",
-      "title": "Over 30 Years of Experience in Automotive Spare Parts",
-      "subtitle": "D&W has been serving Myanmar's automotive spare parts industry since 1995, building expertise in <p>OEM spare parts</p>, vehicle compatibility, reliable sourcing, and <c>customer service</c>.",
+      "title": "Automotive Spare Parts & OEM Solutions",
+      "subtitle": "Supplying reliable OEM spare parts and related services for a wide range of vehicles in Myanmar since 1995.",
       "since": "Since",
       "sinceYear": "1995",
       "spec_oem": "OEM No.",
       "spec_fit": "Fitment",
-      "spec_stock": "Stock"
+      "spec_stock": "Stock",
+      "servicesButton": "Our Services",
+      "contactButton": "Contact Us"
     },
     "intro": {
       "title": "Built on Experience. Moving Forward with Technology",
@@ -147,7 +149,8 @@
     "vision": {
       "eyebrow": "OUR VISION",
       "title": "To become Myanmar's most trusted OEM spare parts supplier.",
-      "statement": "We aim to earn our customers' trust through high-quality OEM spare parts, competitive pricing, and fast, reliable delivery."
+      "statement": "We aim to earn our customers' trust through high-quality OEM spare parts, competitive pricing, and fast, reliable delivery.",
+      "heading": "Our Vision"
     },
     "principles": {
       "title": "How We Operate",
@@ -197,10 +200,49 @@
       "step4": "Better Customer Experience"
     },
     "cta": {
-      "title": "Looking for the Right Spare Parts?",
-      "text": "Explore our automotive spare parts catalog or get in touch with D&W for assistance.",
+      "title": "Need Help Finding a Part?",
+      "text": "Use our Find My Part service or contact our team for assistance.",
       "products": "Explore Products",
-      "contact": "Contact Us"
+      "contact": "Contact Us",
+      "findPart": "Find My Part"
+    },
+    "facts": {
+      "since": "Since",
+      "experience": "Years of Experience",
+      "countries": "Sourcing Countries",
+      "oem": "Spare Parts"
+    },
+    "services": {
+      "eyebrow": "Our Services",
+      "title": "What We Do",
+      "subtitle": "More than just spare parts — we provide solutions to help you find, source, and get the right parts for your vehicle.",
+      "parts": {
+        "title": "Supply OEM Spare Parts",
+        "description": "A wide range of quality parts for various vehicle makes and models."
+      },
+      "identification": {
+        "title": "OEM Identification",
+        "description": "Help identify the correct OEM number and compatible parts."
+      },
+      "delivery": {
+        "title": "Reliable Delivery",
+        "description": "Timely delivery within Myanmar with efficient logistics."
+      },
+      "support": {
+        "title": "Customer Support",
+        "description": "Get assistance from our team for parts, compatibility, and orders."
+      }
+    },
+    "journey": {
+      "eyebrow": "Our Journey",
+      "title": "Our Journey",
+      "m1": "Started as a vehicle spare parts business in Myanmar.",
+      "m2": "Expanded our product range and built stronger supplier networks.",
+      "m3": "Launched a digital platform integrated with ERP for better service and inventory."
+    },
+    "mission": {
+      "title": "Our Mission",
+      "text": "To deliver high-quality spare parts with accurate information, competitive pricing, and reliable service."
     }
   },
   "products": {
