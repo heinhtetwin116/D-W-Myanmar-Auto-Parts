@@ -25,6 +25,13 @@ function parseParams(
   searchParams: URLSearchParams,
 ): CatalogSearchParams & { size?: string } {
   const categoryId = searchParams.get("category") ?? undefined;
+  const rawCategoryGroup = searchParams.get("group") ?? "";
+  const categoryGroups = ["engine", "brakes", "suspension", "other"] as const;
+  const categoryGroup = categoryGroups.includes(
+    rawCategoryGroup as (typeof categoryGroups)[number],
+  )
+    ? (rawCategoryGroup as (typeof categoryGroups)[number])
+    : undefined;
   const search = searchParams.get("search") ?? undefined;
   const rawStock = searchParams.get("stock") ?? "";
   const stock = STOCK_VALUES.includes(rawStock as StockFilter)
@@ -50,6 +57,7 @@ function parseParams(
 
   return {
     categoryId,
+    categoryGroup,
     search,
     stock,
     sort,
@@ -71,7 +79,11 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   try {
     if (searchParams.get("facets") === "1") {
-      const options = await getCatalogFilterOptions();
+      const { categoryId, categoryGroup } = parseParams(searchParams);
+      const options = await getCatalogFilterOptions(
+        categoryId,
+        categoryGroup,
+      );
       return NextResponse.json(options);
     }
 

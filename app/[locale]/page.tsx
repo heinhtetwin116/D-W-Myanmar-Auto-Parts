@@ -209,7 +209,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <FAQ />
 
-      <Testimonials />
+      <Testimonials messages={messages.whyChoose} />
     </div>
   );
 }

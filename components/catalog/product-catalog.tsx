@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   keepPreviousData,
@@ -55,6 +55,7 @@ export default function ProductCatalog({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const currentQueryString = searchParams.toString();
 
   const isMyanmar = locale === "my";
   const search = searchParams.get("search") ?? "";
@@ -94,13 +95,37 @@ export default function ProductCatalog({
       sizes: string[];
     }
   >({
-    queryKey: ["catalog-filter-options"],
-    queryFn: fetchCatalogFilterOptions,
+    queryKey: ["catalog-filter-options", categoryId, categoryGroup ?? ""],
+    queryFn: () => fetchCatalogFilterOptions(categoryId || undefined, categoryGroup),
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
 
+  useEffect(() => {
+    setDraftSize(attributeFilters.size);
+
+    if (!filterOptions || !attributeFilters.size) return;
+
+    if (filterOptions.sizes.includes(attributeFilters.size)) return;
+
+    const params = new URLSearchParams(currentQueryString);
+    params.delete("size");
+    params.set("page", "1");
+
+    const nextUrl = params.toString()
+      ? `${pathname}?${params.toString()}`
+      : pathname;
+
+    router.replace(nextUrl, { scroll: false });
+    setDraftSize("");
+  }, [
+    filterOptions,
+    attributeFilters.size,
+    currentQueryString,
+    pathname,
+    router,
+  ]);
   const filters: CatalogFilters & { size?: string } = {
     locale: isMyanmar ? "my" : "en",
     search,

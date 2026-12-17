@@ -79,10 +79,16 @@ export async function fetchCatalog(
  * Fetch the available filter dropdown values from the catalog API.
  * The API returns ERPNext-backed facet values when called with facets=1.
  */
-export async function fetchCatalogFilterOptions(): Promise<
+export async function fetchCatalogFilterOptions(
+  category?: string,
+  categoryGroup?: CatalogFilters["categoryGroup"],
+): Promise<
   CatalogFilterOptions & { carModels: string[]; sizes: string[] }
 > {
   const params = new URLSearchParams({ facets: "1" });
+
+  if (category) params.set("category", category);
+  if (categoryGroup) params.set("group", categoryGroup);
   const path = `/api/products?${params.toString()}`;
   const baseUrl =
     (process.env.NEXT_PUBLIC_APP_URL || "").trim() || "http://localhost:3000";
