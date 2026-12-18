@@ -94,7 +94,7 @@
     "description": "Your trusted partner for premium quality auto parts in Myanmar. Committed to excellence since 2004.",
     "quick_links": "Quick Links",
     "contact_info": "Contact Information",
-    "address": "Shop 2, Tirimon Plaza Compound 2nd Street, Near Bayint Naung Lan Sone, Mayangone Township",
+    "address": "Shop 2, ThiriMon Plaza Compound 2nd Street, Near Bayint Naung Lan Sone, Mayangone Township",
     "phone": "09765006774 / 09455096809",
     "email": "admin@dwmyanmarautoparts.com",
     "follow_us": "Follow Us",
@@ -106,13 +106,15 @@
   "about": {
     "hero": {
       "eyebrow": "ABOUT D&W",
-      "title": "Over 30 Years of Experience in Automotive Spare Parts",
-      "subtitle": "D&W has been serving Myanmar's automotive spare parts industry since 1995, building expertise in <p>OEM spare parts</p>, vehicle compatibility, reliable sourcing, and <c>customer service</c>.",
+      "title": "Automotive Spare Parts & OEM Solutions",
+      "subtitle": "Supplying reliable OEM spare parts and related services for a wide range of vehicles in Myanmar since 1995.",
       "since": "Since",
       "sinceYear": "1995",
       "spec_oem": "OEM No.",
       "spec_fit": "Fitment",
-      "spec_stock": "Stock"
+      "spec_stock": "Stock",
+      "servicesButton": "Our Services",
+      "contactButton": "Contact Us"
     },
     "intro": {
       "title": "Built on Experience. Moving Forward with Technology",
@@ -147,7 +149,8 @@
     "vision": {
       "eyebrow": "OUR VISION",
       "title": "To become Myanmar's most trusted OEM spare parts supplier.",
-      "statement": "We aim to earn our customers' trust through high-quality OEM spare parts, competitive pricing, and fast, reliable delivery."
+      "statement": "We aim to earn our customers' trust through high-quality OEM spare parts, competitive pricing, and fast, reliable delivery.",
+      "heading": "Our Vision"
     },
     "principles": {
       "title": "How We Operate",
@@ -197,10 +200,49 @@
       "step4": "Better Customer Experience"
     },
     "cta": {
-      "title": "Looking for the Right Spare Parts?",
-      "text": "Explore our automotive spare parts catalog or get in touch with D&W for assistance.",
+      "title": "Need Help Finding a Part?",
+      "text": "Use our Find My Part service or contact our team for assistance.",
       "products": "Explore Products",
-      "contact": "Contact Us"
+      "contact": "Contact Us",
+      "findPart": "Find My Part"
+    },
+    "facts": {
+      "since": "Since",
+      "experience": "Years of Experience",
+      "countries": "Sourcing Countries",
+      "oem": "Spare Parts"
+    },
+    "services": {
+      "eyebrow": "Our Services",
+      "title": "What We Do",
+      "subtitle": "More than just spare parts — we provide solutions to help you find, source, and get the right parts for your vehicle.",
+      "parts": {
+        "title": "Supply OEM Spare Parts",
+        "description": "A wide range of quality parts for various vehicle makes and models."
+      },
+      "identification": {
+        "title": "OEM Identification",
+        "description": "Help identify the correct OEM number and compatible parts."
+      },
+      "delivery": {
+        "title": "Reliable Delivery",
+        "description": "Timely delivery within Myanmar with efficient logistics."
+      },
+      "support": {
+        "title": "Customer Support",
+        "description": "Get assistance from our team for parts, compatibility, and orders."
+      }
+    },
+    "journey": {
+      "eyebrow": "Our Journey",
+      "title": "Our Journey",
+      "m1": "Started as a vehicle spare parts business in Myanmar.",
+      "m2": "Expanded our product range and built stronger supplier networks.",
+      "m3": "Launched a digital platform integrated with ERP for better service and inventory."
+    },
+    "mission": {
+      "title": "Our Mission",
+      "text": "To deliver high-quality spare parts with accurate information, competitive pricing, and reliable service."
     }
   },
   "products": {
@@ -256,7 +298,7 @@
     },
     "info": {
       "title": "Contact Information",
-      "address": "Shop 2, Tirimon Plaza Compound 2nd Street, Near Bayint Naung Lan Sone, Mayangone Township",
+      "address": "Shop 2, ThiriMon Plaza Compound 2nd Street, Near Bayint Naung Lan Sone, Mayangone Township",
       "phone": "09765006774 / 09455096809",
       "email": "admin@dwmyanmarautoparts.com",
       "hours": "Mon - Fri: 10:00 AM - 4:45 PM"
@@ -481,5 +523,26 @@
     },
     "notice": "This service is provided to help identify and source automotive parts. Parts identified through this service are intended to be purchased from D&W Myanmar Auto Parts.",
     "privacy": "Your vehicle and part information will be shared directly with our team through Viber."
+  },
+  "whyChoose": {
+    "eyebrow": "WHY D&W",
+    "title": "A Smarter Way to Find the Parts You Need",
+    "description": "Explore our vehicle-based finder, organized catalog and parts support — backed by our experience in the automotive industry since 1995.",
+    "vehicle": {
+      "title": "Vehicle-Based Parts Finder",
+      "description": "Choose your car brand, model and size to explore parts for your vehicle."
+    },
+    "catalog": {
+      "title": "Explore Our Parts Catalog",
+      "description": "Browse featured products, the latest additions and parts by category."
+    },
+    "support": {
+      "title": "Parts Matching Support",
+      "description": "Need help identifying a part? Contact our team for assistance."
+    },
+    "experience": {
+      "title": "Experience Since 1995",
+      "description": "Our journey in the automotive spare parts industry began in 1995."
+    }
   }
 }

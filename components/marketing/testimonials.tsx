@@ -1,93 +1,87 @@
-"use client";
+﻿import { CalendarDays, CarFront, Headset, Layers3 } from "lucide-react";
 
-import React from "react";
-import { Star, Quote, BadgeCheck } from "lucide-react";
-import { testimonials } from "@/data/dummy/testimonials";
+type FeatureCopy = {
+  title: string;
+  description: string;
+};
 
-const Testimonials = () => {
+type Props = {
+  messages: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    vehicle: FeatureCopy;
+    catalog: FeatureCopy;
+    support: FeatureCopy;
+    experience: FeatureCopy;
+  };
+};
+
+export default function Testimonials({ messages }: Props) {
+  const features = [
+    {
+      icon: CarFront,
+      ...messages.vehicle,
+    },
+    {
+      icon: Layers3,
+      ...messages.catalog,
+    },
+    {
+      icon: Headset,
+      ...messages.support,
+    },
+    {
+      icon: CalendarDays,
+      ...messages.experience,
+    },
+  ];
+
   return (
     <section className="bg-background py-20 border-t border-border">
       <div className="max-w-7xl mx-auto px-6">
-        {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs font-bold uppercase tracking-widest text-accent mb-3 block">
-            Testimonials
+            {messages.eyebrow}
           </span>
           <h2 className="text-3xl md:text-4xl font-black text-foreground mb-4 tracking-tight">
-            Trusted by Professionals &amp; Enthusiasts
+            {messages.title}
           </h2>
           <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-            Don&apos;t just take our word for it. See what our customers have to
-            say about their experience with D&amp;W Auto Parts.
+            {messages.description}
           </p>
         </div>
 
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {testimonials.map((t) => (
-            <div
-              key={t.id}
-              className="bg-card rounded-2xl p-8 shadow-default border border-border hover:shadow-hover hover:border-accent/30 transition-all duration-300 relative group flex flex-col h-full"
-            >
-              {/* Background Quote Icon */}
-              <Quote
-                size={80}
-                className="absolute top-6 right-6 text-background group-hover:text-accent/5 transition-colors duration-300 -z-0 pointer-events-none"
-              />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
 
-              {/* Rating Stars */}
-              <div className="flex gap-1 mb-6 relative z-10">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    size={16}
-                    className={
-                      i < t.rating
-                        ? "fill-accent text-accent"
-                        : "fill-muted text-muted"
-                    }
-                  />
-                ))}
-              </div>
-
-              {/* Quote Text */}
-              <p className="text-muted-foreground text-sm leading-relaxed mb-8 flex-grow relative z-10">
-                &quot;{t.content}&quot;
-              </p>
-
-              {/* Author Info */}
-              <div className="flex items-center gap-4 mt-auto pt-6 border-t border-border relative z-10">
-                {/* Avatar Fallback */}
-                <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${t.color}`}
-                >
-                  {t.initials}
+            return (
+              <div
+                key={feature.title}
+                className="bg-card rounded-2xl p-7 shadow-default border border-border hover:shadow-hover hover:border-accent/30 transition-all duration-300 group flex flex-col h-full"
+              >
+                <div className="flex items-center justify-between mb-7">
+                  <div className="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground">
+                    <Icon size={24} strokeWidth={1.7} />
+                  </div>
+                  <span className="text-xs font-bold tracking-widest text-muted-foreground/60">
+                    0{index + 1}
+                  </span>
                 </div>
 
-                <div>
-                  <h3 className="text-sm font-bold text-foreground flex items-center gap-1">
-                    {t.name}
-                    <BadgeCheck size={14} className="text-accent" />
-                  </h3>
-                  <p className="text-xs text-muted-foreground font-medium">
-                    {t.role}
-                  </p>
-                </div>
+                <h3 className="text-base font-bold text-foreground mb-3">
+                  {feature.title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed flex-grow">
+                  {feature.description}
+                </p>
+                <div className="mt-6 h-1 w-10 rounded-full bg-accent/30 transition-all duration-300 group-hover:w-16 group-hover:bg-accent" />
               </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom Trust Indicator */}
-        <div className="mt-16 text-center">
-          <p className="text-xs text-muted-foreground font-medium">
-            Join <span className="font-bold text-foreground">2,000+</span> happy
-            customers who trust D&amp;W Auto Parts.
-          </p>
+            );
+          })}
         </div>
       </div>
     </section>
   );
-};
-
-export default Testimonials;
+}

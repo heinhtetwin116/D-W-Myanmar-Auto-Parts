@@ -574,8 +574,8 @@ async function filterCodesBySpecifications(
 }
 
 /**
- * Load independent vehicle filter values from Item Specification.
- * The option list is cached in memory to avoid repeated ERPNext requests.
+ * Load vehicle filter values and category-aware Size options.
+ * Size values are scoped to enabled Items matching the selected category/group.
  */
 type CatalogFilterOptionValues = {
   carBrands: string[];
@@ -586,12 +586,15 @@ type CatalogFilterOptionValues = {
   engines: string[];
 };
 
-let catalogFilterOptionsCache: {
-  expiresAt: number;
-  value: CatalogFilterOptionValues;
-} | null = null;
-let catalogFilterOptionsPending: Promise<CatalogFilterOptionValues> | null =
-  null;
+const catalogFilterOptionsCache = new Map<
+  string,
+  { expiresAt: number; value: CatalogFilterOptionValues }
+>();
+
+const catalogFilterOptionsPending = new Map<
+  string,
+  Promise<CatalogFilterOptionValues>
+>();
 
 function sortedSpecValues(
   rows: Array<{ attribute_value?: string | null }>,
@@ -605,61 +608,156 @@ function sortedSpecValues(
   ].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 }
 
-export async function getCatalogFilterOptions(): Promise<CatalogFilterOptionValues> {
-  if (
-    catalogFilterOptionsCache &&
-    catalogFilterOptionsCache.expiresAt > Date.now()
-  ) {
-    return catalogFilterOptionsCache.value;
-  }
-  if (catalogFilterOptionsPending) return catalogFilterOptionsPending;
+async function getSizeValuesForCatalogScope(
+  erpnext: ERPNextClient,
+  categoryId?: string,
+  categoryGroup?: "engine" | "brakes" | "suspension" | "other",
+): Promise<string[]> {
+  let categoryIds: string[] | undefined;
+  let excludeCategoryIds: string[] | undefined;
 
-  catalogFilterOptionsPending = (async () => {
+  if (categoryGroup) {
+    const groups = await erpnext.listDocuments<ERPNextItemGroupWithMyanmar>(
+      "Item Group",
+      {
+        fields: [
+          "name",
+          "item_group_name",
+          "custom_item_group_name_my",
+          "parent_item_group",
+        ],
+        orderBy: "item_group_name asc",
+        limitPageLength: MAX_LIST_IDS,
+      },
+    );
+
+    if (categoryGroup === "other") {
+      const mappedNames = Object.values(ITEM_GROUP_CATEGORY_MAP).flat();
+
+      excludeCategoryIds = groups
+        .filter(
+          (group) =>
+            mappedNames.includes(group.item_group_name as never) ||
+            mappedNames.includes(group.name as never),
+        )
+        .map((group) => group.name);
+    } else {
+      const allowedNames = ITEM_GROUP_CATEGORY_MAP[categoryGroup];
+
+      categoryIds = groups
+        .filter(
+          (group) =>
+            allowedNames.includes(group.item_group_name as never) ||
+            allowedNames.includes(group.name as never),
+        )
+        .map((group) => group.name);
+    }
+  }
+
+  if (
+    categoryGroup &&
+    categoryGroup !== "other" &&
+    (!categoryIds || categoryIds.length === 0)
+  ) {
+    return [];
+  }
+
+  const items = await erpnext.listDocuments<ERPNextItem>("Item", {
+    fields: ["name", "item_group"],
+    filters: baseItemFilters(categoryId, categoryIds, excludeCategoryIds),
+    limitPageLength: MAX_LIST_IDS,
+  });
+
+  const itemCodes = [
+    ...new Set(items.map((item) => item.name).filter(Boolean)),
+  ];
+
+  if (itemCodes.length === 0) return [];
+
+  const sizeRows = await Promise.all(
+    Array.from(
+      { length: Math.ceil(itemCodes.length / SPEC_SEARCH_CHUNK_SIZE) },
+      (_, index) => {
+        const chunk = itemCodes.slice(
+          index * SPEC_SEARCH_CHUNK_SIZE,
+          (index + 1) * SPEC_SEARCH_CHUNK_SIZE,
+        );
+
+        return erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+          fields: ["attribute_value"],
+          filters: [
+            ["attribute_name", "in", [...SPEC_FILTERS.size]],
+            ["item_code", "in", chunk],
+          ],
+          limitPageLength: MAX_LIST_IDS,
+        });
+      },
+    ),
+  );
+
+  return sortedSpecValues(sizeRows.flat());
+}
+
+export async function getCatalogFilterOptions(
+  categoryId?: string,
+  categoryGroup?: "engine" | "brakes" | "suspension" | "other",
+): Promise<CatalogFilterOptionValues> {
+  const cacheKey = JSON.stringify([categoryId ?? "", categoryGroup ?? ""]);
+
+  const cached = catalogFilterOptionsCache.get(cacheKey);
+
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+
+  const pending = catalogFilterOptionsPending.get(cacheKey);
+  if (pending) return pending;
+
+  const request = (async () => {
     const erpnext = createERPNextClient();
-    const [carBrandRows, carNameRows, carModelRows, sizeRows] =
-      await Promise.all([
-        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-          fields: ["attribute_value"],
-          filters: [["attribute_name", "in", [...SPEC_FILTERS.carBrand]]],
-          limitPageLength: MAX_LIST_IDS,
-        }),
-        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-          fields: ["attribute_value"],
-          filters: [["attribute_name", "in", [...SPEC_FILTERS.carName]]],
-          limitPageLength: MAX_LIST_IDS,
-        }),
-        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-          fields: ["attribute_value"],
-          filters: [["attribute_name", "in", [...SPEC_FILTERS.model]]],
-          limitPageLength: MAX_LIST_IDS,
-        }),
-        erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
-          fields: ["attribute_value"],
-          filters: [["attribute_name", "in", [...SPEC_FILTERS.size]]],
-          limitPageLength: MAX_LIST_IDS,
-        }),
-      ]);
+
+    const [carBrandRows, carNameRows, carModelRows, sizes] = await Promise.all([
+      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+        fields: ["attribute_value"],
+        filters: [["attribute_name", "in", [...SPEC_FILTERS.carBrand]]],
+        limitPageLength: MAX_LIST_IDS,
+      }),
+      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+        fields: ["attribute_value"],
+        filters: [["attribute_name", "in", [...SPEC_FILTERS.carName]]],
+        limitPageLength: MAX_LIST_IDS,
+      }),
+      erpnext.listDocuments<ERPNextItemSpecDoc>("Item Specification", {
+        fields: ["attribute_value"],
+        filters: [["attribute_name", "in", [...SPEC_FILTERS.model]]],
+        limitPageLength: MAX_LIST_IDS,
+      }),
+      getSizeValuesForCatalogScope(erpnext, categoryId, categoryGroup),
+    ]);
 
     const result: CatalogFilterOptionValues = {
       carBrands: sortedSpecValues(carBrandRows),
       carNames: sortedSpecValues(carNameRows),
       carModels: sortedSpecValues(carModelRows),
-      sizes: sortedSpecValues(sizeRows),
+      sizes,
       brands: [],
       engines: [],
     };
-    catalogFilterOptionsCache = {
+
+    catalogFilterOptionsCache.set(cacheKey, {
       value: result,
       expiresAt: Date.now() + 10 * 60 * 1000,
-    };
+    });
+
     return result;
   })().finally(() => {
-    catalogFilterOptionsPending = null;
+    catalogFilterOptionsPending.delete(cacheKey);
   });
 
-  return catalogFilterOptionsPending;
-}
+  catalogFilterOptionsPending.set(cacheKey, request);
 
+  return request;
+}
 function matchesStock(
   quantity: number,
   stock: NonNullable<CatalogSearchParams["stock"]>,
