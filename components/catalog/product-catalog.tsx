@@ -96,7 +96,8 @@ export default function ProductCatalog({
     }
   >({
     queryKey: ["catalog-filter-options", categoryId, categoryGroup ?? ""],
-    queryFn: () => fetchCatalogFilterOptions(categoryId || undefined, categoryGroup),
+    queryFn: () =>
+      fetchCatalogFilterOptions(categoryId || undefined, categoryGroup),
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,

@@ -80,10 +80,7 @@ export async function GET(request: Request) {
   try {
     if (searchParams.get("facets") === "1") {
       const { categoryId, categoryGroup } = parseParams(searchParams);
-      const options = await getCatalogFilterOptions(
-        categoryId,
-        categoryGroup,
-      );
+      const options = await getCatalogFilterOptions(categoryId, categoryGroup);
       return NextResponse.json(options);
     }
 

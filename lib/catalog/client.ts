@@ -82,9 +82,7 @@ export async function fetchCatalog(
 export async function fetchCatalogFilterOptions(
   category?: string,
   categoryGroup?: CatalogFilters["categoryGroup"],
-): Promise<
-  CatalogFilterOptions & { carModels: string[]; sizes: string[] }
-> {
+): Promise<CatalogFilterOptions & { carModels: string[]; sizes: string[] }> {
   const params = new URLSearchParams({ facets: "1" });
 
   if (category) params.set("category", category);

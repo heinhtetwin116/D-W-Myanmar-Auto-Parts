@@ -33,8 +33,7 @@ const facts = [
 
 const milestones = ["m1", "m2", "m3"] as const;
 
-const h2 =
-  "text-3xl font-bold tracking-tight text-foreground sm:text-4xl";
+const h2 = "text-3xl font-bold tracking-tight text-foreground sm:text-4xl";
 
 const buttonBase =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-bold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -143,15 +142,16 @@ export default async function AboutPage({
       </section>
 
       {/* 3. Our services */}
-      <section id="services" className="section-padding scroll-mt-24 bg-secondary">
+      <section
+        id="services"
+        className="section-padding scroll-mt-24 bg-secondary"
+      >
         <div className="container-custom">
           <Reveal>
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">
               {t("services.eyebrow")}
             </p>
-            <h2 className={`${h2} mt-3`}>
-              {t("services.title")}
-            </h2>
+            <h2 className={`${h2} mt-3`}>{t("services.title")}</h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
               {t("services.subtitle")}
             </p>
@@ -187,9 +187,7 @@ export default async function AboutPage({
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">
               {t("journey.eyebrow")}
             </p>
-            <h2 className={`${h2} mt-3 mb-12`}>
-              {t("journey.title")}
-            </h2>
+            <h2 className={`${h2} mt-3 mb-12`}>{t("journey.title")}</h2>
           </Reveal>
 
           <ol className="relative grid gap-9 md:grid-cols-3 md:gap-8">
@@ -236,7 +234,10 @@ export default async function AboutPage({
               </div>
             </Reveal>
 
-            <Reveal delay={100} className="flex gap-5 sm:border-l sm:border-border sm:pl-8">
+            <Reveal
+              delay={100}
+              className="flex gap-5 sm:border-l sm:border-border sm:pl-8"
+            >
               <Layers className="h-11 w-11 shrink-0 text-accent" />
               <div>
                 <h2 className="text-2xl font-extrabold text-foreground">
