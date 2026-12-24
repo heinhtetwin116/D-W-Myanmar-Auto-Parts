@@ -21,7 +21,7 @@ export function ForgotPasswordForm({ locale, className, ...props }: ForgotPasswo
       const actionUrl = `${window.location.origin}/${locale}/auth/update-password`;
       await sendPasswordResetEmail(auth, values.email.trim(), { url: actionUrl, handleCodeInApp: true });
       setSuccess(true); messageApi.success(t("success"));
-    } catch (err) {
+    } catch {
       const text = t("error"); setError(text); messageApi.error(text);
     } finally { setIsLoading(false); }
   };

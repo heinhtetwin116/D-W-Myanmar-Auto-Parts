@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
   ArrowUpRight,
@@ -184,7 +185,7 @@ export default function SpecialServiceForm() {
             <div className="mt-6"><div className="flex flex-wrap items-end justify-between gap-2"><div><h4 className="text-sm font-bold">{t("form.photos")}</h4><p className="mt-1 text-xs text-[#888888]">{t("form.photoHint")}</p></div><span className="text-xs font-semibold text-[#A83232]">{photos.length}/{MAX_PHOTOS}</span></div>
               <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoChange} className="hidden" />
               <button type="button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= MAX_PHOTOS} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#D9B8B1] bg-[#FDF9F8] px-4 py-5 text-sm font-semibold text-[#A83232] transition hover:bg-[#F8EFED] disabled:cursor-not-allowed disabled:opacity-50"><Images size={20} />{t("form.choose")}</button>
-              {photos.length > 0 && <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">{photos.map((photo, index) => <div key={`${photo.file.name}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-[#EEE5E1] bg-[#F8F5F2]"><img src={photo.url} alt={`${t("form.selectedPhoto")} ${index + 1}`} className="h-full w-full object-cover" /><button type="button" onClick={() => removePhoto(index)} aria-label={t("form.removePhoto")} className="absolute right-1 top-1 rounded-full bg-black/70 p-1.5 text-white hover:bg-black"><X size={14} /></button></div>)}</div>}
+              {photos.length > 0 && <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">{photos.map((photo, index) => <div key={`${photo.file.name}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-[#EEE5E1] bg-[#F8F5F2]"><Image src={photo.url} alt={`${t("form.selectedPhoto")} ${index + 1}`} fill unoptimized sizes="(max-width: 640px) 33vw, 20vw" className="object-cover" /><button type="button" onClick={() => removePhoto(index)} aria-label={t("form.removePhoto")} className="absolute right-1 top-1 rounded-full bg-black/70 p-1.5 text-white hover:bg-black"><X size={14} /></button></div>)}</div>}
             </div>
             {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={submitting} className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-[#B83232] px-6 py-4 font-semibold text-white shadow-md shadow-[#B83232]/15 transition hover:bg-[#982929] disabled:cursor-wait disabled:opacity-60"><Send size={19} />{submitting ? t("form.sending") : t("form.submit")}<ArrowUpRight size={18} /></button>
