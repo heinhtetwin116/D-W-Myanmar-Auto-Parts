@@ -1,136 +1,101 @@
-/**
- * Server-only ERPNext REST API client.
- * Never import or use this in Client Components.
- * Never expose ERPNext credentials to the browser.
- */
+import "server-only";
 
-import type {
-  ERPNextClientOptions,
-  ERPNextDocType,
-  ERPNextListParams,
-} from "@/types/index.type";
-import { createHash } from "node:crypto";
+type ListParams = {
+  fields?: string[];
+  filters?: unknown[];
+  orFilters?: unknown[];
+  orderBy?: string;
+  limitPageLength?: number;
+};
+
+type ERPNextListResponse<T> = { data?: T[] };
+type ERPNextDocumentResponse<T> = { data: T };
+
 export class ERPNextClient {
-  private baseUrl: string;
-  private token: string;
+  private readonly baseUrl: string;
+  private readonly authorization: string;
 
-  constructor(options: ERPNextClientOptions) {
-    this.baseUrl = options.baseUrl.replace(/\/$/, ""); // remove trailing slash
-    this.token = `token ${options.apiKey}:${options.apiSecret}`;
+  constructor(baseUrl: string, apiKey: string, apiSecret: string) {
+    this.baseUrl = baseUrl.replace(/\/$/, "");
+    this.authorization = `token ${apiKey}:${apiSecret}`;
   }
 
-  /**
-   * List documents of a given DocType with optional filters, pagination, and field selection.
-   * Returns an array of documents.
-   */
-  async listDocuments<T extends ERPNextDocType>(
-    docType: string,
-    params: ERPNextListParams = {},
+  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const response = await fetch(new URL(path, this.baseUrl), {
+      ...init,
+      headers: {
+        Authorization: this.authorization,
+        Accept: "application/json",
+        ...(init?.headers ?? {}),
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`ERPNext request failed (${response.status}): ${detail}`);
+    }
+    return response.json() as Promise<T>;
+  }
+
+  async listDocuments<T>(
+    doctype: string,
+    params: ListParams = {},
   ): Promise<T[]> {
-    const url = new URL(`/api/resource/${docType}`, this.baseUrl);
+    const url = new URL(
+      `/api/resource/${encodeURIComponent(doctype)}`,
+      this.baseUrl,
+    );
 
-    if (params.fields && params.fields.length > 0) {
+    if (params.fields)
       url.searchParams.set("fields", JSON.stringify(params.fields));
-    }
-
-    if (params.filters && params.filters.length > 0) {
+    if (params.filters)
       url.searchParams.set("filters", JSON.stringify(params.filters));
-    }
-
-    if (params.orFilters && params.orFilters.length > 0) {
+    if (params.orFilters)
       url.searchParams.set("or_filters", JSON.stringify(params.orFilters));
-    }
-
-    if (params.orderBy) {
-      url.searchParams.set("order_by", params.orderBy);
-    }
-
-    if (params.limitStart !== undefined) {
-      url.searchParams.set("limit_start", params.limitStart.toString());
-    }
-
+    if (params.orderBy) url.searchParams.set("order_by", params.orderBy);
     if (params.limitPageLength !== undefined) {
-      url.searchParams.set(
-        "limit_page_length",
-        params.limitPageLength.toString(),
-      );
+      url.searchParams.set("limit_page_length", String(params.limitPageLength));
     }
 
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: {
-        Authorization: this.token,
-        Accept: "application/json",
-      },
-    });
-
-    if (!response.ok) {
-      const text = await response.text();
-      throw new Error(
-        `ERPNext API error (${response.status}) at ${url.pathname}: ${text || response.statusText}`,
-      );
-    }
-
-    const data = (await response.json()) as { data: T[] };
-    return data.data || [];
+    const result = await this.request<ERPNextListResponse<T>>(
+      `${url.pathname}${url.search}`,
+    );
+    return result.data ?? [];
   }
 
-  /**
-   * Get a single document by name.
-   */
-  async getDocument<T extends ERPNextDocType>(
-    docType: string,
-    name: string,
+  async getDocument<T>(doctype: string, name: string): Promise<T> {
+    const path = `/api/resource/${encodeURIComponent(doctype)}/${encodeURIComponent(name)}`;
+    const result = await this.request<ERPNextDocumentResponse<T>>(path);
+    return result.data;
+  }
+
+  async createDocument<T = { name: string }>(
+    doctype: string,
+    payload: Record<string, unknown>,
   ): Promise<T> {
-    const url = new URL(`/api/resource/${docType}/${name}`, this.baseUrl);
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: {
-        Authorization: this.token,
-        Accept: "application/json",
+    const result = await this.request<ERPNextDocumentResponse<T>>(
+      `/api/resource/${encodeURIComponent(doctype)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       },
-    });
-
-    if (!response.ok) {
-      const text = await response.text();
-      throw new Error(
-        `ERPNext API error (${response.status}): ${text || response.statusText}`,
-      );
-    }
-
-    const data = (await response.json()) as { data: T };
-    return data.data;
+    );
+    return result.data;
   }
 }
 
-/**
- * Create and return a server-only ERPNext client.
- * Requires ERPNEXT_BASE_URL, ERPNEXT_API_KEY, and ERPNEXT_API_SECRET to be set.
- */
-export function createERPNextClient(): ERPNextClient {
-  const baseUrl = process.env.ERPNEXT_BASE_URL;
-  const apiKey = process.env.ERPNEXT_API_KEY;
-  const apiSecret = process.env.ERPNEXT_API_SECRET;
-
-  if (!baseUrl || !apiKey || !apiSecret) {
+export function createERPNextClient() {
+  const { ERPNEXT_BASE_URL, ERPNEXT_API_KEY, ERPNEXT_API_SECRET } = process.env;
+  if (!ERPNEXT_BASE_URL || !ERPNEXT_API_KEY || !ERPNEXT_API_SECRET) {
     throw new Error(
-      "ERPNext credentials not configured: ERPNEXT_BASE_URL, ERPNEXT_API_KEY, and ERPNEXT_API_SECRET must be set",
+      "Missing ERPNEXT_BASE_URL, ERPNEXT_API_KEY or ERPNEXT_API_SECRET.",
     );
   }
-
-  console.log("[ERPNext diagnostic]", {
-    baseUrl,
-    apiKeyLength: apiKey.length,
-    apiSecretLength: apiSecret.length,
-    apiKeyFingerprint: createHash("sha256")
-      .update(apiKey)
-      .digest("hex")
-      .slice(0, 12),
-    apiSecretFingerprint: createHash("sha256")
-      .update(apiSecret)
-      .digest("hex")
-      .slice(0, 12),
-  });
-
-  return new ERPNextClient({ baseUrl, apiKey, apiSecret });
+  return new ERPNextClient(
+    ERPNEXT_BASE_URL,
+    ERPNEXT_API_KEY,
+    ERPNEXT_API_SECRET,
+  );
 }

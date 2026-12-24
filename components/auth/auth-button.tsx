@@ -1,37 +1,43 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import { Button } from "antd";
-import { createClient } from "@/lib/supabase/server";
+import { usePathname } from "next/navigation";
+import { auth } from "@/lib/firebase/client";
 import { LogoutButton } from "./logout-button";
+import { useTranslations } from "next-intl";
 
-export async function AuthButton() {
-  const supabase = await createClient();
-
-  const { data } = await supabase.auth.getClaims();
-
-  const user = data?.claims;
-
+export function AuthButton() {
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(false);
+  const pathname = usePathname();
+  const t = useTranslations("common");
+  const locale = pathname.split("/").filter(Boolean)[0] || "my";
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (current) => {
+        setUser(current?.emailVerified ? current : null);
+        setReady(true);
+      }),
+    [],
+  );
+  if (!ready) return null;
   return user ? (
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <span>Hey, {user.email}!</span>
+    <div className="flex items-center gap-3">
+      <span className="text-sm">
+        {t("greeting")}, {user.displayName || user.email}!
+      </span>
       <LogoutButton />
     </div>
   ) : (
-    <div style={{ display: "flex", gap: 8 }}>
-      <Button type="default" size="small">
-        <Link
-          href="/auth/login"
-          style={{ textDecoration: "none", color: "inherit" }}
-        >
-          Sign in
-        </Link>
+    <div className="flex gap-2">
+      <Button size="small">
+        <Link href={`/${locale}/auth/login`}>{t("sign_in")}</Link>
       </Button>
       <Button type="primary" size="small">
-        <Link
-          href="/auth/sign-up"
-          style={{ textDecoration: "none", color: "inherit" }}
-        >
-          Sign up
-        </Link>
+        <Link href={`/${locale}/auth/sign-up`}>{t("sign_up")}</Link>
       </Button>
     </div>
   );

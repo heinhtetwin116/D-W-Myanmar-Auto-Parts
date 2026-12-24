@@ -1,26 +1,28 @@
 "use client";
-
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useCart } from "@/components/cart/cart-provider";
 import type { CartProductInput } from "@/lib/cart/cart-types";
 
-type AddToCartButtonProps = {
-  product: CartProductInput;
+type BilingualProduct = CartProductInput & { nameEn?: string; nameMy?: string };
+type Props = {
+  product: BilingualProduct;
   label?: string;
   size?: "small" | "middle" | "large";
   block?: boolean;
 };
-
 type Notice = { type: "success" | "error"; text: string } | null;
 
 export default function AddToCartButton({
   product,
-  label = "Add to cart",
+  label,
   size = "large",
   block = false,
-}: AddToCartButtonProps) {
+}: Props) {
+  const t = useTranslations("cart");
+  const locale = useLocale();
   const { addItem } = useCart();
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -31,33 +33,46 @@ export default function AddToCartButton({
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  const selectedName =
+    locale === "my"
+      ? product.nameMy?.trim() || product.name?.trim() || product.nameEn?.trim()
+      : product.nameEn?.trim() ||
+        product.name?.trim() ||
+        product.nameMy?.trim();
+
   const handleAdd = () => {
     setNotice(null);
-
     if (
       !product.id?.trim() ||
       !product.code?.trim() ||
-      !product.name?.trim() ||
+      !selectedName ||
       !Number.isFinite(product.price) ||
       product.price < 0
     ) {
-      setNotice({
-        type: "error",
-        text: "This product cannot be added to the cart.",
-      });
+      setNotice({ type: "error", text: t("invalidProduct") });
       return;
     }
-
     setAdding(true);
     try {
-      addItem({ ...product, pricePending: product.price <= 0 }, 1);
-      setNotice({ type: "success", text: `${product.name} added to cart.` });
+      addItem(
+        {
+          ...product,
+          name: selectedName,
+          nameEn:
+            product.nameEn?.trim() || product.name?.trim() || selectedName,
+          nameMy:
+            product.nameMy?.trim() || product.name?.trim() || selectedName,
+          pricePending: product.price <= 0,
+        },
+        1,
+      );
+      setNotice({
+        type: "success",
+        text: t("added", { product: selectedName }),
+      });
     } catch (error) {
       console.error("Failed to add product to cart:", error);
-      setNotice({
-        type: "error",
-        text: "Failed to add product to cart. Please try again.",
-      });
+      setNotice({ type: "error", text: t("addFailed") });
     } finally {
       setAdding(false);
     }
@@ -76,7 +91,7 @@ export default function AddToCartButton({
         onClick={handleAdd}
         className="hex-bloom"
       >
-        {label}
+        {label ?? t("addButton")}
       </Button>
       {notice && (
         <p

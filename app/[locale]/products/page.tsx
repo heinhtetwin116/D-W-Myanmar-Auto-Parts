@@ -12,7 +12,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
   const messages = await getMessages({ locale });
 
   const t = messages.products;
-  const labels: CatalogLabels = {
+  const labels: CatalogLabels & { vehicleFilters: Record<string, string> } = {
     searchPlaceholder: t.search_placeholder,
     allCategories: t.all_categories,
     allStatus: t.all_status,
@@ -31,6 +31,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
     sortPriceAsc: t.sort_price_asc,
     sortPriceDesc: t.sort_price_desc,
     sortNewest: t.sort_newest,
+    vehicleFilters: t.vehicle_filters as Record<string, string>,
   };
 
   return (
