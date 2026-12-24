@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CarFront, Search, SlidersHorizontal } from "lucide-react";
+import { fetchCatalogFilterOptions } from "@/lib/catalog/client";
 
 type VehicleOptions = {
   carBrands: string[];
@@ -11,6 +12,7 @@ type VehicleOptions = {
 };
 
 type Props = { locale: string };
+type CategoryOption = { id: string; name_en: string; name_my: string };
 
 const COPY = {
   en: {
@@ -21,6 +23,7 @@ const COPY = {
     brand: "Car Brand",
     name: "Car Name",
     size: "Size",
+    category: "Category",
     choose: "Select",
     search: "Find Parts",
     loading: "Loading vehicle options…",
@@ -36,6 +39,7 @@ const COPY = {
     brand: "ကားအမှတ်တံဆိပ်",
     name: "ကားအမျိုးအစား",
     size: "အရွယ်အစား",
+    category: "အမျိုးအစား",
     choose: "ရွေးချယ်ပါ",
     search: "ပစ္စည်းရှာရန်",
     loading: "ကားအချက်အလက်များ ရယူနေသည်…",
@@ -54,6 +58,9 @@ export default function VehicleSearch({ locale }: Props) {
     carNames: [],
     sizes: [],
   });
+  const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
+  const [categoryLoading, setCategoryLoading] = useState(true);
+  const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [carBrand, setCarBrand] = useState("");
@@ -63,29 +70,59 @@ export default function VehicleSearch({ locale }: Props) {
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadOptions() {
+    async function loadCategories() {
       try {
-        const response = await fetch("/api/products?facets=1", {
+        const response = await fetch("/api/products?limit=1", {
           signal: controller.signal,
-          next: { revalidate: 600 },
         });
-        if (!response.ok) throw new Error("Unable to load vehicle options");
-        const data = (await response.json()) as Partial<VehicleOptions>;
+        if (!response.ok) throw new Error("Unable to load categories");
+
+        const data = (await response.json()) as {
+          categories?: CategoryOption[];
+        };
+
+        setCategoryOptions(data.categories ?? []);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      } finally {
+        if (!controller.signal.aborted) setCategoryLoading(false);
+      }
+    }
+
+    void loadCategories();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadOptions() {
+      setLoading(true);
+      setFailed(false);
+
+      try {
+        const data = await fetchCatalogFilterOptions(category || undefined);
+
+        if (!active) return;
+
         setOptions({
           carBrands: data.carBrands ?? [],
           carNames: data.carNames ?? [],
           sizes: data.sizes ?? [],
         });
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (active) setFailed(true);
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     void loadOptions();
-    return () => controller.abort();
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [category]);
 
   const hasOptions = useMemo(
     () => Object.values(options).some((items) => items.length > 0),
@@ -94,6 +131,7 @@ export default function VehicleSearch({ locale }: Props) {
 
   function handleSearch() {
     const params = new URLSearchParams();
+    if (category) params.set("category", category);
     if (carBrand) params.set("carBrand", carBrand);
     if (carName) params.set("carName", carName);
     if (size) params.set("size", size);
@@ -133,6 +171,7 @@ export default function VehicleSearch({ locale }: Props) {
   ];
 
   function clearFilters() {
+    setCategory("");
     setCarBrand("");
     setCarName("");
     setSize("");
@@ -160,11 +199,11 @@ export default function VehicleSearch({ locale }: Props) {
             {t.hint}
           </div>
 
-          {loading ? (
+          {loading || categoryLoading ? (
             <p className="rounded-xl bg-card px-4 py-5 text-center text-sm text-muted-foreground">
               {t.loading}
             </p>
-          ) : failed || !hasOptions ? (
+          ) : failed || (!hasOptions && categoryOptions.length === 0) ? (
             <p
               role="status"
               className="rounded-xl border border-red-200 bg-red-50 px-4 py-5 text-center text-sm text-red-700"
@@ -173,7 +212,28 @@ export default function VehicleSearch({ locale }: Props) {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="block min-w-0">
+                  <span className="mb-2 block text-xs font-bold text-foreground">
+                    {t.category}
+                  </span>
+                  <select
+                    value={category}
+                    onChange={(event) => {
+                      setCategory(event.target.value);
+                      setSize("");
+                    }}
+                    className="h-12 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+                  >
+                    <option value="">{t.choose}</option>
+                    {categoryOptions.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {locale === "my" ? item.name_my : item.name_en}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
                 {fields.map((field) => (
                   <label key={field.key} className="block min-w-0">
                     <span className="mb-2 block text-xs font-bold text-foreground">
@@ -192,6 +252,16 @@ export default function VehicleSearch({ locale }: Props) {
                         </option>
                       ))}
                     </select>
+                    {field.key === "size" &&
+                      category &&
+                      !loading &&
+                      options.sizes.length === 0 && (
+                        <p className="mt-1.5 text-xs text-gray-500">
+                          {locale === "my"
+                            ? "ဤအမျိုးအစားအတွက် Size မရှိပါ။"
+                            : "No sizes available for this category."}
+                        </p>
+                      )}
                   </label>
                 ))}
               </div>
@@ -209,7 +279,7 @@ export default function VehicleSearch({ locale }: Props) {
                   <button
                     type="button"
                     onClick={handleSearch}
-                    disabled={!carBrand && !carName && !size}
+                    disabled={!category && !carBrand && !carName && !size}
                     className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-accent-foreground shadow-md shadow-accent/20 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   >
                     <Search size={17} />
