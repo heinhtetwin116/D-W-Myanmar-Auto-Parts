@@ -252,16 +252,16 @@ export default function VehicleSearch({ locale }: Props) {
                         </option>
                       ))}
                     </select>
-                  {field.key === "size" &&
-                    category &&
-                    !loading &&
-                    options.sizes.length === 0 && (
-                      <p className="mt-1.5 text-xs text-gray-500">
-                        {locale === "my"
-                          ? "ဤအမျိုးအစားအတွက် Size မရှိပါ။"
-                          : "No sizes available for this category."}
-                      </p>
-                    )}
+                    {field.key === "size" &&
+                      category &&
+                      !loading &&
+                      options.sizes.length === 0 && (
+                        <p className="mt-1.5 text-xs text-gray-500">
+                          {locale === "my"
+                            ? "ဤအမျိုးအစားအတွက် Size မရှိပါ။"
+                            : "No sizes available for this category."}
+                        </p>
+                      )}
                   </label>
                 ))}
               </div>
