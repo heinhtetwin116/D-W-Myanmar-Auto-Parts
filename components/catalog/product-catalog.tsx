@@ -29,7 +29,7 @@ const { CheckableTag } = Tag;
 
 interface ProductCatalogProps {
   locale: string;
-  labels: CatalogLabels;
+  labels: CatalogLabels & { vehicleFilters: Record<string, string> };
   pageSize: number;
   title: string;
   subtitle: string;
@@ -58,6 +58,7 @@ export default function ProductCatalog({
   const currentQueryString = searchParams.toString();
 
   const isMyanmar = locale === "my";
+  const vehicleLabels = labels.vehicleFilters;
   const search = searchParams.get("search") ?? "";
   const categoryId = searchParams.get("category") ?? "";
   const rawCategoryGroup = searchParams.get("group") ?? "";
@@ -252,19 +253,19 @@ export default function ProductCatalog({
       <section className="mx-0 mt-6 w-full max-w-none px-0">
         <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="mb-4 text-sm font-semibold text-gray-800">
-            {isMyanmar ? "ကားအလိုက် စစ်ထုတ်ရန်" : "Vehicle filters"}
+            {vehicleLabels.title ?? (isMyanmar ? "ကားအလိုက် စစ်ထုတ်ရန်" : "Vehicle filters")}
           </h2>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-gray-600">
-                {isMyanmar ? "ကားအမှတ်တံဆိပ်" : "Car Brand"}
+                {vehicleLabels.brand ?? (isMyanmar ? "ကားအမှတ်တံဆိပ်" : "Car Brand")}
               </label>
               <Select
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder={isMyanmar ? "Brand ရွေးပါ" : "Select car brand"}
+                placeholder={vehicleLabels.select_brand ?? (isMyanmar ? "Brand ရွေးပါ" : "Select car brand")}
                 className="w-full"
                 size="large"
                 value={draftCarBrand || undefined}
@@ -278,13 +279,13 @@ export default function ProductCatalog({
 
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-gray-600">
-                {isMyanmar ? "ကားအမည်" : "Car Name"}
+                {vehicleLabels.car_name ?? (isMyanmar ? "ကားအမည်" : "Car Name")}
               </label>
               <Select
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder={isMyanmar ? "ကားအမည်ရွေးပါ" : "Select car name"}
+                placeholder={vehicleLabels.select_car_name ?? (isMyanmar ? "ကားအမည်ရွေးပါ" : "Select car name")}
                 className="w-full"
                 size="large"
                 value={draftCarName || undefined}
@@ -298,13 +299,13 @@ export default function ProductCatalog({
 
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-gray-600">
-                {isMyanmar ? "အရွယ်အစား" : "Size"}
+                {vehicleLabels.size ?? (isMyanmar ? "အရွယ်အစား" : "Size")}
               </label>
               <Select
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder={isMyanmar ? "Size ရွေးပါ" : "Select size"}
+                placeholder={vehicleLabels.select_size ?? (isMyanmar ? "Size ရွေးပါ" : "Select size")}
                 className="w-full"
                 size="large"
                 value={draftSize || undefined}
@@ -328,7 +329,7 @@ export default function ProductCatalog({
               }}
               className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
-              {isMyanmar ? "ရှင်းလင်းရန်" : "Clear"}
+              {vehicleLabels.clear ?? (isMyanmar ? "ရှင်းလင်းရန်" : "Clear")}
             </button>
             <button
               type="button"
@@ -342,7 +343,7 @@ export default function ProductCatalog({
               }
               className="rounded-lg bg-red-700 px-5 py-2 text-sm font-medium text-white transition hover:bg-red-800"
             >
-              {isMyanmar ? "စစ်ထုတ်ရန်" : "Filter"}
+              {vehicleLabels.apply ?? (isMyanmar ? "စစ်ထုတ်ရန်" : "Filter")}
             </button>
           </div>
         </div>
@@ -382,7 +383,7 @@ export default function ProductCatalog({
             </div>
             <div>
               <Title level={4} className="!mb-2 border-b border-gray-200 pb-2">
-                {isMyanmar ? "ပစ္စည်းအုပ်စု" : "Product groups"}
+                {vehicleLabels.groups ?? (isMyanmar ? "ပစ္စည်းအုပ်စု" : "Product groups")}
               </Title>
               <Menu
                 mode="inline"
@@ -397,17 +398,17 @@ export default function ProductCatalog({
                 items={[
                   {
                     key: "group-all",
-                    label: isMyanmar ? "အားလုံး" : "All groups",
+                    label: vehicleLabels.all_groups ?? (isMyanmar ? "အားလုံး" : "All groups"),
                   },
-                  { key: "engine", label: isMyanmar ? "အင်ဂျင်" : "Engine" },
-                  { key: "brakes", label: isMyanmar ? "ဘရိတ်" : "Brakes" },
+                  { key: "engine", label: vehicleLabels.engine ?? (isMyanmar ? "အင်ဂျင်" : "Engine") },
+                  { key: "brakes", label: vehicleLabels.brakes ?? (isMyanmar ? "ဘရိတ်" : "Brakes") },
                   {
                     key: "suspension",
-                    label: isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension",
+                    label: vehicleLabels.suspension ?? (isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension"),
                   },
                   {
                     key: "other",
-                    label: isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts",
+                    label: vehicleLabels.other ?? (isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts"),
                   },
                 ]}
               />

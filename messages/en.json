@@ -42,7 +42,10 @@
     "all_categories": "All Categories",
     "featuredProducts": {
       "title": "Featured Products"
-    }
+    },
+    "greeting": "Hello",
+    "sign_in": "Sign in",
+    "sign_up": "Sign up"
   },
   "nav": {
     "home": "Home",
@@ -276,9 +279,50 @@
       "enquire": "Enquire to Buy",
       "back_to_catalog": "Back to Catalog",
       "related_products": "Related Products",
-      "price_notice": "Prices are subject to change."
+      "price_notice": "Prices are subject to change.",
+      "spec_labels": {
+        "purchase_country": "Purchase country",
+        "country_of_origin": "Country of origin",
+        "blade_or_refill": "Blade or refill",
+        "products": "Product type",
+        "size": "Size",
+        "weight": "Weight",
+        "material": "Material",
+        "brand": "Brand",
+        "model": "Model",
+        "vehicle_model": "Vehicle model",
+        "car_name": "Car name",
+        "length": "Length",
+        "width": "Width",
+        "height": "Height",
+        "position": "Position",
+        "year": "Year",
+        "engine": "Engine type",
+        "engine_capacity": "Engine capacity",
+        "oem_no": "OEM number",
+        "part_number": "Part number",
+        "color": "Color",
+        "voltage": "Voltage"
+      }
     },
-    "no_results": "No products found matching your criteria"
+    "no_results": "No products found matching your criteria",
+    "vehicle_filters": {
+      "title": "Vehicle filters",
+      "brand": "Car Brand",
+      "select_brand": "Select car brand",
+      "car_name": "Car Name",
+      "select_car_name": "Select car name",
+      "size": "Size",
+      "select_size": "Select size",
+      "clear": "Clear",
+      "apply": "Filter",
+      "groups": "Product groups",
+      "all_groups": "All groups",
+      "engine": "Engine",
+      "brakes": "Brakes",
+      "suspension": "Suspension",
+      "other": "Other parts"
+    }
   },
   "contact": {
     "title": "Contact Us",
@@ -361,7 +405,17 @@
       "submit": "Login",
       "submitting": "Signing in...",
       "no_account": "Don't have an account?",
-      "signup_link": "Sign up"
+      "signup_link": "Sign up",
+      "google": "Continue with Google",
+      "or": "OR",
+      "login_success": "Login successful.",
+      "verify_email": "Please verify your email before signing in.",
+      "complete_profile": "Please complete your customer profile.",
+      "google_error": "Google sign-in failed.",
+      "generic_error": "Something went wrong. Please try again.",
+      "session_error": "Could not create a secure login session.",
+      "customer_check_error": "Could not check your customer profile.",
+      "error": "Unable to sign in. Please check your details and try again."
     },
     "signup": {
       "title": "Sign Up",
@@ -382,7 +436,40 @@
       "submit": "Get Started!",
       "submitting": "Creating account...",
       "has_account": "Already have an account?",
-      "login_link": "Login"
+      "login_link": "Login",
+      "google": "Continue with Google",
+      "google_connected": "Google account connected.",
+      "google_connected_help": "Complete your contact and address details below.",
+      "customer_details": "Customer Details",
+      "primary_contact": "Primary Contact Details",
+      "primary_address": "Primary Address Details",
+      "login_details": "Login Details",
+      "customer_name": "Customer Name",
+      "customer_name_placeholder": "Customer or company name",
+      "first_name": "First Name",
+      "last_name": "Last Name",
+      "mobile_number": "Mobile Number",
+      "address_line1": "Address Line 1",
+      "address_line2": "Address Line 2",
+      "zip_code": "ZIP Code",
+      "city": "City",
+      "state": "State / Province",
+      "country": "Country",
+      "confirm_password": "Confirm Password",
+      "password_mismatch": "Passwords do not match.",
+      "mobile_invalid": "Please enter a valid mobile number.",
+      "email_verify": "Please verify your email using the link we sent you.",
+      "google_error": "Google sign-in failed.",
+      "customer_created": "Customer account created successfully.",
+      "registration_failed": "Registration failed. Please try again.",
+      "complete_registration": "Complete Registration",
+      "please_wait": "Please wait...",
+      "lowercase": "At least one lowercase letter",
+      "uppercase": "At least one uppercase letter",
+      "number": "At least one number",
+      "special": "At least one special character",
+      "min_length": "At least 8 characters",
+      "required": "is required."
     },
     "forgot_password": {
       "title": "Reset Your Password",
@@ -393,7 +480,8 @@
       "submit": "Send reset email",
       "submitting": "Sending...",
       "success": "Password reset email sent! Check your inbox.",
-      "back_to_login": "Back to login"
+      "back_to_login": "Back to login",
+      "error": "Could not send the reset email. Please try again."
     },
     "update_password": {
       "title": "Update Password",
@@ -405,7 +493,10 @@
       "password_placeholder": "New password",
       "submit": "Update Password",
       "submitting": "Updating...",
-      "success": "Password updated successfully."
+      "success": "Password updated successfully.",
+      "error": "Could not update the password. Please try again.",
+      "invalid_link": "This password reset link is invalid or expired.",
+      "missing_link": "The password reset link is missing."
     },
     "error": {
       "title": "Something went wrong",
@@ -496,7 +587,8 @@
     "header": {
       "badge": "Special Part Identification Service",
       "title": "Looking for a hard-to-find car part?",
-      "description": "Having trouble finding the right part for your vehicle? Let D&W help you identify and find the parts you need."
+      "description": "Having trouble finding the right part for your vehicle? Let D&W help you identify and find the parts you need.",
+      "visualLabel": "PART IDENTIFICATION"
     },
     "service": {
       "title": "We help you find the right part",
@@ -507,7 +599,8 @@
       "step2Title": "Share your vehicle details",
       "step2Description": "Tell us your vehicle brand, model, year, engine type or chassis number if available.",
       "step3Title": "We'll help identify the part",
-      "step3Description": "Our team will check the information and help you find the part you need."
+      "step3Description": "Our team will check the information and help you find the part you need.",
+      "processLabel": "OUR PROCESS"
     },
     "contact": {
       "title": "Contact us on Viber",
@@ -522,7 +615,48 @@
       "assistance": "Need help identifying a part?"
     },
     "notice": "This service is provided to help identify and source automotive parts. Parts identified through this service are intended to be purchased from D&W Myanmar Auto Parts.",
-    "privacy": "Your vehicle and part information will be shared directly with our team through Viber."
+    "privacy": "Your vehicle and part information will be shared directly with our team through Viber.",
+    "form": {
+      "direct": "Contact us directly",
+      "formTitle": "Request a Spare Part",
+      "formIntro": "Fill in the details and attach photos of the part or vehicle.",
+      "name": "Your name",
+      "phone": "Phone number",
+      "brand": "Car brand",
+      "model": "Car model",
+      "year": "Year",
+      "part": "Spare part needed",
+      "oem": "OEM number (optional)",
+      "details": "Additional details",
+      "photos": "Part photos",
+      "photoHint": "Up to 5 photos, maximum 5MB each",
+      "choose": "Choose photos",
+      "submit": "Send via Viber",
+      "sending": "Preparing...",
+      "required": "This field is required",
+      "invalidType": "Please select JPG, PNG or WEBP images only.",
+      "tooLarge": "Each image must be 5MB or smaller.",
+      "tooMany": "You can select up to 5 photos.",
+      "shareFallback": "Please attach your photos in Viber. Your request text has been copied to the clipboard.",
+      "shareError": "Could not open Viber sharing. Please try again.",
+      "contactNote": "If your device shows a share menu, choose Viber. Otherwise, open the Viber chat and attach your photos manually.",
+      "vehicle": "Vehicle information",
+      "partInfo": "Part information",
+      "messageTitle": "D&W AUTO PARTS - SPECIAL PARTS REQUEST",
+      "messageCustomer": "Customer",
+      "messagePhone": "Phone",
+      "messageVehicle": "Vehicle",
+      "messagePart": "Part needed",
+      "messageOem": "OEM",
+      "messageDetails": "Details",
+      "messagePhotos": "Photos selected",
+      "messageClosing": "Please check availability and pricing.",
+      "shareTitle": "D&W Auto Parts - Special Request",
+      "selectedPhoto": "Selected photo",
+      "removePhoto": "Remove photo",
+      "oemPlaceholder": "OEM number",
+      "yearPlaceholder": "e.g. 2015"
+    }
   },
   "whyChoose": {
     "eyebrow": "WHY D&W",
@@ -544,5 +678,35 @@
       "title": "Experience Since 1995",
       "description": "Our journey in the automotive spare parts industry began in 1995."
     }
+  },
+  "cart": {
+    "addButton": "Add to Cart",
+    "added": "{product} added to cart",
+    "addFailed": "Could not add this item. Please try again.",
+    "invalidProduct": "This product cannot be added right now.",
+    "title": "Your Cart",
+    "breadcrumbHome": "Home",
+    "breadcrumbCart": "Cart",
+    "subtitle": "Review your selected items before placing your order.",
+    "itemCount": "{count} items in cart",
+    "empty": "Your cart is empty",
+    "browseProducts": "Browse Products",
+    "itemCode": "Item Code",
+    "quantity": "Quantity",
+    "each": "each",
+    "pricePending": "Price to be confirmed",
+    "priceLookup": "To be confirmed",
+    "estimatedTotal": "Estimated total",
+    "beforePriceCheck": "(final price pending)",
+    "finalPriceNotice": "If an item does not have a listed price, our team will confirm the price with you.",
+    "draftNotice": "Our team will review your order and confirm product availability and final pricing before proceeding.",
+    "orderViaViber": "Order via Viber",
+    "clearCart": "Clear cart",
+    "emptyWarning": "Your cart is empty.",
+    "invoiceCreated": "Draft Sales Invoice {invoice} created. Viber is opening.",
+    "invoiceFailed": "Could not create the draft Sales Invoice.",
+    "orderFailed": "Unable to place the order. Please try again.",
+    "removeItem": "Remove {product}",
+    "loading": "Loading cart..."
   }
 }

@@ -17,12 +17,16 @@ import {
   Menu,
   X,
   ShoppingCart,
+  UserRound,
+  LogIn,
 } from "lucide-react";
 import { catalogQueryKey, fetchCatalog } from "@/lib/catalog/client";
 import { locales, type Locale } from "@/lib/i18n";
 import type { CatalogFilters } from "@/types/index.type";
 import { Input } from "antd";
 import { useCart } from "@/components/cart/cart-provider";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 
 const LANGUAGES: Record<Locale, { short: string; label: string }> = {
   my: { short: "MY", label: "မြန်မာ" },
@@ -46,12 +50,22 @@ const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { itemCount } = useCart();
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user?.emailVerified ? user : null);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -571,6 +585,25 @@ const Header = () => {
 
         {/* Cart, search shortcut and language */}
         <div className="flex flex-1 items-center justify-end gap-1 md:gap-3">
+          {authReady && (firebaseUser ? (
+            <div
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-foreground"
+              title={`Signed in${firebaseUser.email ? ` as ${firebaseUser.email}` : ""}`}
+              aria-label={`Signed in${firebaseUser.email ? ` as ${firebaseUser.email}` : ""}`}
+            >
+              <UserRound size={20} />
+              <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-card bg-green-500" />
+            </div>
+          ) : (
+            <Link
+              href={`/${locale}/auth/login`}
+              aria-label="Log in"
+              title="Log in"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+            >
+              <LogIn size={20} />
+            </Link>
+          ))}
           <Link
             href={`/${locale}/cart`}
             aria-label={`${t("addToCart")}, ${itemCount} items`}

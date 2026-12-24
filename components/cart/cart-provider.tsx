@@ -87,8 +87,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 ...item,
                 quantity: Math.min(999, item.quantity + safeQuantity),
                 name: product.name,
+                nameEn: product.nameEn?.trim() || product.name,
+                nameMy: product.nameMy?.trim() || product.name,
                 code: product.code,
                 price: product.price,
+                pricePending: product.pricePending ?? product.price <= 0,
                 imageUrl: product.imageUrl,
               }
             : item,

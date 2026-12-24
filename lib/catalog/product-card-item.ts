@@ -32,7 +32,11 @@ export function toProductCardItem(
       product.description_my ||
       "",
     stock: product.stock_quantity,
-    price: formatPriceMmk(product.price_mmk, currencyLabel),
+    price: formatPriceMmk(
+      product.price_mmk,
+      currencyLabel,
+      isMyanmar ? "ဈေးနှုန်းမေးရန်" : "Ask for Price",
+    ),
     image_url: product.image_url,
   };
 }

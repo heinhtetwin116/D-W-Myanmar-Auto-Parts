@@ -69,27 +69,10 @@ export default function ProductDetail({
       .trim()
       .toLowerCase();
 
-    const translations: Record<string, string> = {
-      "purchase country": "ဝယ်ယူသည့်နိုင်ငံ",
-      "country of origin": "မူရင်းနိုင်ငံ",
-      "blade or refill": "Blade အမျိုးအစား",
-      products: "အမျိုးအစား",
-      size: "အရွယ်အစား",
-      weight: "အလေးချိန်",
-      material: "ပစ္စည်းအမျိုးအစား",
-      brand: "အမှတ်တံဆိပ်",
-      model: "မော်ဒယ်",
-      "vehicle model": "ကားမော်ဒယ်",
-      "car name": "ကားအမည်",
-      length: "အလျား",
-      width: "အနံ",
-      height: "အမြင့်",
-    };
-
-    return (
-      translations[normalized] ??
-      key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim()
-    );
+    const specTranslations = tDetail.raw("spec_labels") as Record<string, string>;
+    const translationKey = normalized.replace(/\s+/g, "_");
+    return specTranslations[translationKey] ??
+      key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
   };
 
   const specEntries = Object.entries(product.specifications ?? {});
@@ -149,6 +132,12 @@ export default function ProductDetail({
               {name}
             </Title>
 
+            {product.sku && (
+              <Text type="secondary" className="block text-sm">
+                {isMyanmar ? "ပစ္စည်းကုဒ်" : "Item Code"}: {product.sku}
+              </Text>
+            )}
+
             <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <Text className="text-xl font-bold text-accent sm:text-2xl">
                 {formatPriceMmk(
@@ -174,6 +163,8 @@ export default function ProductDetail({
                   id: String(product.id),
                   code: product.sku,
                   name,
+                  nameEn: product.name_en || name,
+                  nameMy: product.name_my || product.name_en || name,
                   price: product.price_mmk,
                   imageUrl: product.image_url ?? undefined,
                 }}

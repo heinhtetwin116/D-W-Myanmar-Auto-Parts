@@ -30,6 +30,12 @@ const ProductCard = ({
 
       {/* Product Information */}
       <div className="space-y-1 flex-grow">
+        {/* Item Code */}
+        {product.code && (
+          <p className="text-xs text-muted-foreground">
+            Item Code: {product.code}
+          </p>
+        )}
         {/* Product Name */}
         <h3 className="font-semibold text-foreground text-lg truncate">
           {product.name}

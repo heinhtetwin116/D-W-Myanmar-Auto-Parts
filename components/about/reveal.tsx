@@ -19,6 +19,12 @@ export default function Reveal({
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -26,8 +32,9 @@ export default function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
     );
+
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -35,8 +42,12 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translate3d(0, 0, 0)" : "translate3d(0, 22px, 0)",
+        transitionDelay: visible ? `${delay}ms` : "0ms",
+      }}
+      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:!transform-none motion-reduce:!opacity-100 motion-reduce:!transition-none ${className}`}
     >
       {children}
     </div>
