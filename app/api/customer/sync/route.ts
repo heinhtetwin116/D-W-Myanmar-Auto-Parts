@@ -23,9 +23,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json().catch(() => ({}));
-    const token = body && typeof body.registrationToken === "string"
-      ? body.registrationToken
-      : "";
+    const token =
+      body && typeof body.registrationToken === "string"
+        ? body.registrationToken
+        : "";
 
     if (!token) {
       return NextResponse.json(
@@ -48,9 +49,10 @@ export async function POST(request: NextRequest) {
     console.error("ERPNext customer sync failed:", error);
     return NextResponse.json(
       {
-        error: error instanceof Error
-          ? error.message
-          : "Customer profile setup failed.",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Customer profile setup failed.",
       },
       { status: 502, headers: { "Cache-Control": "no-store" } },
     );

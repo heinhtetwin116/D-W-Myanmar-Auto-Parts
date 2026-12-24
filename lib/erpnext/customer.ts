@@ -15,16 +15,30 @@ function requiredEnv(name: string) {
   return value;
 }
 
-export async function ensureERPNextCustomer(user: FirebaseIdentity, profile: RegistrationProfile) {
-  if (!user.uid || !user.email) throw new Error("Firebase account is missing UID or email.");
-  if (user.email.toLowerCase() !== profile.email.toLowerCase()) throw new Error("Registration email does not match the authenticated account.");
+export async function ensureERPNextCustomer(
+  user: FirebaseIdentity,
+  profile: RegistrationProfile,
+) {
+  if (!user.uid || !user.email)
+    throw new Error("Firebase account is missing UID or email.");
+  if (user.email.toLowerCase() !== profile.email.toLowerCase())
+    throw new Error(
+      "Registration email does not match the authenticated account.",
+    );
 
   const territory = requiredEnv("ERPNEXT_DEFAULT_TERRITORY");
-  const uidField = process.env.ERPNEXT_CUSTOMER_FIREBASE_UID_FIELD?.trim() || "custom_firebase_uid";
+  const uidField =
+    process.env.ERPNEXT_CUSTOMER_FIREBASE_UID_FIELD?.trim() ||
+    "custom_firebase_uid";
   const erpnext = createERPNextClient();
 
   const existing = await erpnext.listDocuments<ERPNextCustomer>("Customer", {
-    fields: ["name", "customer_primary_contact", "customer_primary_address", uidField],
+    fields: [
+      "name",
+      "customer_primary_contact",
+      "customer_primary_address",
+      uidField,
+    ],
     filters: [[uidField, "=", user.uid]],
     limitPageLength: 1,
   });
@@ -47,7 +61,9 @@ export async function ensureERPNextCustomer(user: FirebaseIdentity, profile: Reg
       last_name: profile.last_name,
       is_primary_contact: 1,
       email_ids: [{ email_id: profile.email, is_primary: 1 }],
-      phone_nos: [{ phone: profile.phone, is_primary_phone: 1, is_primary_mobile_no: 1 }],
+      phone_nos: [
+        { phone: profile.phone, is_primary_phone: 1, is_primary_mobile_no: 1 },
+      ],
       links: [{ link_doctype: "Customer", link_name: customer.name }],
     });
   }
@@ -57,7 +73,9 @@ export async function ensureERPNextCustomer(user: FirebaseIdentity, profile: Reg
       address_title: profile.customer_name,
       address_type: "Billing",
       address_line1: profile.address_line1,
-      ...(profile.address_line2 ? { address_line2: profile.address_line2 } : {}),
+      ...(profile.address_line2
+        ? { address_line2: profile.address_line2 }
+        : {}),
       ...(profile.pincode ? { pincode: profile.pincode } : {}),
       city: profile.city,
       ...(profile.state ? { state: profile.state } : {}),
@@ -71,11 +89,16 @@ export async function ensureERPNextCustomer(user: FirebaseIdentity, profile: Reg
 }
 
 export async function findERPNextCustomerByFirebaseUid(uid: string) {
-  const uidField = process.env.ERPNEXT_CUSTOMER_FIREBASE_UID_FIELD?.trim() || "custom_firebase_uid";
-  const rows = await createERPNextClient().listDocuments<ERPNextCustomer>("Customer", {
-    fields: ["name", uidField],
-    filters: [[uidField, "=", uid]],
-    limitPageLength: 1,
-  });
+  const uidField =
+    process.env.ERPNEXT_CUSTOMER_FIREBASE_UID_FIELD?.trim() ||
+    "custom_firebase_uid";
+  const rows = await createERPNextClient().listDocuments<ERPNextCustomer>(
+    "Customer",
+    {
+      fields: ["name", uidField],
+      filters: [[uidField, "=", uid]],
+      limitPageLength: 1,
+    },
+  );
   return rows[0] ?? null;
 }

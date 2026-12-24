@@ -131,7 +131,10 @@ export default async function AboutPage({
               key={id}
               className="flex min-h-[66px] items-center justify-center gap-3 px-3 py-3 sm:gap-4 sm:px-4"
             >
-              <Icon className="h-7 w-7 shrink-0 text-[#a92718] sm:h-8 sm:w-8" strokeWidth={1.8} />
+              <Icon
+                className="h-7 w-7 shrink-0 text-[#a92718] sm:h-8 sm:w-8"
+                strokeWidth={1.8}
+              />
               <div>
                 <p className="text-xl font-extrabold leading-tight text-[#20212a] sm:text-2xl">
                   {value}
@@ -168,7 +171,10 @@ export default async function AboutPage({
               <li key={id}>
                 <Reveal delay={index * 70} className="h-full">
                   <article className="group flex h-full min-h-[166px] flex-col rounded-xl border border-[#eee9e6] bg-white p-5 shadow-[0_3px_12px_rgba(32,33,42,0.035)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(32,33,42,0.09)] sm:min-h-[176px]">
-                    <Icon className="h-7 w-7 text-[#a92718]" strokeWidth={1.9} />
+                    <Icon
+                      className="h-7 w-7 text-[#a92718]"
+                      strokeWidth={1.9}
+                    />
                     <h3 className="mt-4 text-[14px] font-extrabold leading-snug text-[#20212a]">
                       {t(`services.${id}.title`)}
                     </h3>
@@ -234,7 +240,10 @@ export default async function AboutPage({
               className="pointer-events-none absolute -bottom-14 -right-8 h-36 w-36 rotate-12 rounded-[30px] bg-[#f4e7e3]/70"
             />
             <Reveal className="relative flex gap-4 sm:pr-5">
-              <Target className="h-10 w-10 shrink-0 text-[#a92718]" strokeWidth={1.8} />
+              <Target
+                className="h-10 w-10 shrink-0 text-[#a92718]"
+                strokeWidth={1.8}
+              />
               <div>
                 <h2 className="text-xl font-extrabold text-[#20212a]">
                   {t("vision.heading")}
@@ -249,7 +258,10 @@ export default async function AboutPage({
               delay={100}
               className="relative flex gap-4 border-t border-[#e9dfdb] pt-6 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0"
             >
-              <Layers className="h-10 w-10 shrink-0 text-[#a92718]" strokeWidth={1.8} />
+              <Layers
+                className="h-10 w-10 shrink-0 text-[#a92718]"
+                strokeWidth={1.8}
+              />
               <div>
                 <h2 className="text-xl font-extrabold text-[#20212a]">
                   {t("mission.title")}

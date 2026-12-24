@@ -38,12 +38,21 @@ export class ERPNextClient {
     return response.json() as Promise<T>;
   }
 
-  async listDocuments<T>(doctype: string, params: ListParams = {}): Promise<T[]> {
-    const url = new URL(`/api/resource/${encodeURIComponent(doctype)}`, this.baseUrl);
+  async listDocuments<T>(
+    doctype: string,
+    params: ListParams = {},
+  ): Promise<T[]> {
+    const url = new URL(
+      `/api/resource/${encodeURIComponent(doctype)}`,
+      this.baseUrl,
+    );
 
-    if (params.fields) url.searchParams.set("fields", JSON.stringify(params.fields));
-    if (params.filters) url.searchParams.set("filters", JSON.stringify(params.filters));
-    if (params.orFilters) url.searchParams.set("or_filters", JSON.stringify(params.orFilters));
+    if (params.fields)
+      url.searchParams.set("fields", JSON.stringify(params.fields));
+    if (params.filters)
+      url.searchParams.set("filters", JSON.stringify(params.filters));
+    if (params.orFilters)
+      url.searchParams.set("or_filters", JSON.stringify(params.orFilters));
     if (params.orderBy) url.searchParams.set("order_by", params.orderBy);
     if (params.limitPageLength !== undefined) {
       url.searchParams.set("limit_page_length", String(params.limitPageLength));
@@ -80,7 +89,13 @@ export class ERPNextClient {
 export function createERPNextClient() {
   const { ERPNEXT_BASE_URL, ERPNEXT_API_KEY, ERPNEXT_API_SECRET } = process.env;
   if (!ERPNEXT_BASE_URL || !ERPNEXT_API_KEY || !ERPNEXT_API_SECRET) {
-    throw new Error("Missing ERPNEXT_BASE_URL, ERPNEXT_API_KEY or ERPNEXT_API_SECRET.");
+    throw new Error(
+      "Missing ERPNEXT_BASE_URL, ERPNEXT_API_KEY or ERPNEXT_API_SECRET.",
+    );
   }
-  return new ERPNextClient(ERPNEXT_BASE_URL, ERPNEXT_API_KEY, ERPNEXT_API_SECRET);
+  return new ERPNextClient(
+    ERPNEXT_BASE_URL,
+    ERPNEXT_API_KEY,
+    ERPNEXT_API_SECRET,
+  );
 }

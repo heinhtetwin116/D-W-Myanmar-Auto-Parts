@@ -28,13 +28,13 @@ export async function POST(request: NextRequest) {
       ) {
         return NextResponse.json(
           { error: "Invalid request origin." },
-          { status: 403 }
+          { status: 403 },
         );
       }
     } catch {
       return NextResponse.json(
         { error: "Invalid request origin." },
-        { status: 403 }
+        { status: 403 },
       );
     }
   }
@@ -43,14 +43,14 @@ export async function POST(request: NextRequest) {
     const profile = validateRegistrationProfile(await request.json());
     return NextResponse.json(
       { token: createRegistrationToken(profile) },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Invalid registration details.";
     return NextResponse.json(
       { error: message },
-      { status: 400, headers: { "Cache-Control": "no-store" } }
+      { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

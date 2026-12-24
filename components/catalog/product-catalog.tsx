@@ -253,19 +253,24 @@ export default function ProductCatalog({
       <section className="mx-0 mt-6 w-full max-w-none px-0">
         <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <h2 className="mb-4 text-sm font-semibold text-gray-800">
-            {vehicleLabels.title ?? (isMyanmar ? "ကားအလိုက် စစ်ထုတ်ရန်" : "Vehicle filters")}
+            {vehicleLabels.title ??
+              (isMyanmar ? "ကားအလိုက် စစ်ထုတ်ရန်" : "Vehicle filters")}
           </h2>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-gray-600">
-                {vehicleLabels.brand ?? (isMyanmar ? "ကားအမှတ်တံဆိပ်" : "Car Brand")}
+                {vehicleLabels.brand ??
+                  (isMyanmar ? "ကားအမှတ်တံဆိပ်" : "Car Brand")}
               </label>
               <Select
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder={vehicleLabels.select_brand ?? (isMyanmar ? "Brand ရွေးပါ" : "Select car brand")}
+                placeholder={
+                  vehicleLabels.select_brand ??
+                  (isMyanmar ? "Brand ရွေးပါ" : "Select car brand")
+                }
                 className="w-full"
                 size="large"
                 value={draftCarBrand || undefined}
@@ -285,7 +290,10 @@ export default function ProductCatalog({
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder={vehicleLabels.select_car_name ?? (isMyanmar ? "ကားအမည်ရွေးပါ" : "Select car name")}
+                placeholder={
+                  vehicleLabels.select_car_name ??
+                  (isMyanmar ? "ကားအမည်ရွေးပါ" : "Select car name")
+                }
                 className="w-full"
                 size="large"
                 value={draftCarName || undefined}
@@ -305,7 +313,10 @@ export default function ProductCatalog({
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder={vehicleLabels.select_size ?? (isMyanmar ? "Size ရွေးပါ" : "Select size")}
+                placeholder={
+                  vehicleLabels.select_size ??
+                  (isMyanmar ? "Size ရွေးပါ" : "Select size")
+                }
                 className="w-full"
                 size="large"
                 value={draftSize || undefined}
@@ -383,7 +394,8 @@ export default function ProductCatalog({
             </div>
             <div>
               <Title level={4} className="!mb-2 border-b border-gray-200 pb-2">
-                {vehicleLabels.groups ?? (isMyanmar ? "ပစ္စည်းအုပ်စု" : "Product groups")}
+                {vehicleLabels.groups ??
+                  (isMyanmar ? "ပစ္စည်းအုပ်စု" : "Product groups")}
               </Title>
               <Menu
                 mode="inline"
@@ -398,17 +410,32 @@ export default function ProductCatalog({
                 items={[
                   {
                     key: "group-all",
-                    label: vehicleLabels.all_groups ?? (isMyanmar ? "အားလုံး" : "All groups"),
+                    label:
+                      vehicleLabels.all_groups ??
+                      (isMyanmar ? "အားလုံး" : "All groups"),
                   },
-                  { key: "engine", label: vehicleLabels.engine ?? (isMyanmar ? "အင်ဂျင်" : "Engine") },
-                  { key: "brakes", label: vehicleLabels.brakes ?? (isMyanmar ? "ဘရိတ်" : "Brakes") },
+                  {
+                    key: "engine",
+                    label:
+                      vehicleLabels.engine ??
+                      (isMyanmar ? "အင်ဂျင်" : "Engine"),
+                  },
+                  {
+                    key: "brakes",
+                    label:
+                      vehicleLabels.brakes ?? (isMyanmar ? "ဘရိတ်" : "Brakes"),
+                  },
                   {
                     key: "suspension",
-                    label: vehicleLabels.suspension ?? (isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension"),
+                    label:
+                      vehicleLabels.suspension ??
+                      (isMyanmar ? "ဆိုင်းထိန်းစနစ်" : "Suspension"),
                   },
                   {
                     key: "other",
-                    label: vehicleLabels.other ?? (isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts"),
+                    label:
+                      vehicleLabels.other ??
+                      (isMyanmar ? "အခြားပစ္စည်းများ" : "Other parts"),
                   },
                 ]}
               />

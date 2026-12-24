@@ -69,10 +69,15 @@ export default function ProductDetail({
       .trim()
       .toLowerCase();
 
-    const specTranslations = tDetail.raw("spec_labels") as Record<string, string>;
+    const specTranslations = tDetail.raw("spec_labels") as Record<
+      string,
+      string
+    >;
     const translationKey = normalized.replace(/\s+/g, "_");
-    return specTranslations[translationKey] ??
-      key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    return (
+      specTranslations[translationKey] ??
+      key.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim()
+    );
   };
 
   const specEntries = Object.entries(product.specifications ?? {});

@@ -26,13 +26,13 @@ export async function POST(request: NextRequest) {
       ) {
         return NextResponse.json(
           { error: "Invalid request origin." },
-          { status: 403 }
+          { status: 403 },
         );
       }
     } catch {
       return NextResponse.json(
         { error: "Invalid request origin." },
-        { status: 403 }
+        { status: 403 },
       );
     }
   }
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     if (!idToken) {
       return NextResponse.json(
         { error: "ID token is required." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     if (!decoded.email_verified) {
       return NextResponse.json(
         { error: "Email verification is required." },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     console.error("[auth/session] Session creation failed:", error);
     return NextResponse.json(
       { error: "Could not create a secure login session." },
-      { status: 401 }
+      { status: 401 },
     );
   }
 }

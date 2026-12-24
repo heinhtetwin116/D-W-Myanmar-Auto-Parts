@@ -12,7 +12,11 @@ export default function CartLink({ locale, label }: Props) {
   const { itemCount } = useCart();
   const routeLocale = locale || activeLocale;
   const text = label ?? t("breadcrumbCart");
-  return <Link href={`/${routeLocale}/cart`} aria-label={`${text}, ${itemCount}`}>
-    <Badge count={itemCount} size="small" overflowCount={99}><Button icon={<ShoppingCartOutlined/>}>{text}</Button></Badge>
-  </Link>;
+  return (
+    <Link href={`/${routeLocale}/cart`} aria-label={`${text}, ${itemCount}`}>
+      <Badge count={itemCount} size="small" overflowCount={99}>
+        <Button icon={<ShoppingCartOutlined />}>{text}</Button>
+      </Badge>
+    </Link>
+  );
 }

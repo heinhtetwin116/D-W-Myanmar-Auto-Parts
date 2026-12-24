@@ -14,7 +14,9 @@ const missing = Object.entries(firebaseConfig)
   .map(([key]) => key);
 
 if (missing.length) {
-  throw new Error(`Missing Firebase public configuration: ${missing.join(", ")}`);
+  throw new Error(
+    `Missing Firebase public configuration: ${missing.join(", ")}`,
+  );
 }
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);

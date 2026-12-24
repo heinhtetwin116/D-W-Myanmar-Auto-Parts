@@ -585,25 +585,26 @@ const Header = () => {
 
         {/* Cart, search shortcut and language */}
         <div className="flex flex-1 items-center justify-end gap-1 md:gap-3">
-          {authReady && (firebaseUser ? (
-            <div
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-foreground"
-              title={`Signed in${firebaseUser.email ? ` as ${firebaseUser.email}` : ""}`}
-              aria-label={`Signed in${firebaseUser.email ? ` as ${firebaseUser.email}` : ""}`}
-            >
-              <UserRound size={20} />
-              <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-card bg-green-500" />
-            </div>
-          ) : (
-            <Link
-              href={`/${locale}/auth/login`}
-              aria-label="Log in"
-              title="Log in"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
-            >
-              <LogIn size={20} />
-            </Link>
-          ))}
+          {authReady &&
+            (firebaseUser ? (
+              <div
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-foreground"
+                title={`Signed in${firebaseUser.email ? ` as ${firebaseUser.email}` : ""}`}
+                aria-label={`Signed in${firebaseUser.email ? ` as ${firebaseUser.email}` : ""}`}
+              >
+                <UserRound size={20} />
+                <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-card bg-green-500" />
+              </div>
+            ) : (
+              <Link
+                href={`/${locale}/auth/login`}
+                aria-label="Log in"
+                title="Log in"
+                className="flex h-10 w-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+              >
+                <LogIn size={20} />
+              </Link>
+            ))}
           <Link
             href={`/${locale}/cart`}
             aria-label={`${t("addToCart")}, ${itemCount} items`}
