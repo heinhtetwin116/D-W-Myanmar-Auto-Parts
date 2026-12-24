@@ -48,7 +48,6 @@ async function createServerSession(user: User) {
     body: JSON.stringify({ idToken }),
   });
   if (!response.ok) {
-    const result = await response.json().catch(() => ({})) as { error?: string };
     throw new Error("SESSION_ERROR");
   }
   return idToken;
@@ -103,7 +102,7 @@ export function SignUpForm({ locale }: SignUpFormProps) {
         lastName: current.lastName || parts.slice(1).join(" "),
       }));
       messageApi.success(`${t("google_connected")} ${t("google_connected_help")}`);
-    } catch (err) {
+    } catch {
       const text = t("google_error");
       setError(text); messageApi.error(text);
     } finally { setIsLoading(false); }
@@ -136,7 +135,6 @@ export function SignUpForm({ locale }: SignUpFormProps) {
           method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
           body: JSON.stringify({ registrationToken: token }),
         });
-        const result = await response.json() as { error?: string };
         if (!response.ok) throw new Error("CUSTOMER_CREATE_ERROR");
         messageApi.success(t("customer_created"));
         router.push(`/${locale}`); router.refresh(); return;

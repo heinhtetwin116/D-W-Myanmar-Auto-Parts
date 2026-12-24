@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { reload } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 
@@ -41,7 +42,7 @@ function ConfirmationContent() {
     return () => { active = false; };
   }, [params, router]);
 
-  return <main className="mx-auto max-w-lg p-8 text-center"><h1 className="mb-3 text-2xl font-semibold">Email Confirmation</h1><p className={failed ? "text-destructive" : "text-muted-foreground"}>{status}</p>{failed && <a className="mt-5 inline-block text-accent underline" href="/my/auth/login">Go to Login</a>}</main>;
+  return <main className="mx-auto max-w-lg p-8 text-center"><h1 className="mb-3 text-2xl font-semibold">Email Confirmation</h1><p className={failed ? "text-destructive" : "text-muted-foreground"}>{status}</p>{failed && <Link className="mt-5 inline-block text-accent underline" href="/my/auth/login">Go to Login</Link>}</main>;
 }
 
 export default function ConfirmPage() {

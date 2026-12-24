@@ -23,14 +23,14 @@ function UpdatePasswordInner({ locale, className, ...props }: UpdatePasswordForm
     setActionCode(code);
     if (!code) { setError(t("missing_link")); return; }
     verifyPasswordResetCode(auth, code).then(() => setValidLink(true)).catch(() => setError(t("invalid_link")));
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   const handleSubmit = async (values: { password: string }) => {
     setIsLoading(true); setError(null);
     try {
       await confirmPasswordReset(auth, actionCode, values.password);
       messageApi.success(t("success")); router.push(`/${locale}/auth/login`);
-    } catch (err) { const text = t("error"); setError(text); messageApi.error(text); }
+    } catch { const text = t("error"); setError(text); messageApi.error(text); }
     finally { setIsLoading(false); }
   };
 
