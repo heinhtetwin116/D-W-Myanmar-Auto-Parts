@@ -23,6 +23,7 @@ const COPY = {
     brand: "Car Brand",
     name: "Car Name",
     size: "Size",
+    category: "Category",
     choose: "Select",
     search: "Find Parts",
     loading: "Loading vehicle options…",
@@ -38,6 +39,7 @@ const COPY = {
     brand: "ကားအမှတ်တံဆိပ်",
     name: "ကားအမျိုးအစား",
     size: "အရွယ်အစား",
+    category: "အမျိုးအစား",
     choose: "ရွေးချယ်ပါ",
     search: "ပစ္စည်းရှာရန်",
     loading: "ကားအချက်အလက်များ ရယူနေသည်…",
@@ -201,7 +203,7 @@ export default function VehicleSearch({ locale }: Props) {
             <p className="rounded-xl bg-card px-4 py-5 text-center text-sm text-muted-foreground">
               {t.loading}
             </p>
-          ) : failed || !hasOptions ? (
+          ) : failed || (!hasOptions && categoryOptions.length === 0) ? (
             <p
               role="status"
               className="rounded-xl border border-red-200 bg-red-50 px-4 py-5 text-center text-sm text-red-700"
@@ -213,7 +215,7 @@ export default function VehicleSearch({ locale }: Props) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="block min-w-0">
                   <span className="mb-2 block text-xs font-bold text-foreground">
-                    Category
+                    {t.category}
                   </span>
                   <select
                     value={category}
@@ -239,7 +241,7 @@ export default function VehicleSearch({ locale }: Props) {
                     </span>
                     <select
                       value={field.value}
-                      disabled={field.disabled}
+                      disabled={field.disabled || field.values.length === 0}
                       onChange={(event) => field.setValue(event.target.value)}
                       className="h-12 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
                     >
