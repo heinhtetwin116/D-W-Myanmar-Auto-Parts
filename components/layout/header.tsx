@@ -264,8 +264,8 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full bg-card shadow-sm">
       {/* Desktop information bar */}
       <div className="hidden text-xs font-medium text-muted-foreground md:block">
-        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between">
-          <div className="flex h-full w-96 shrink-0 items-center gap-6 bg-accent px-3 font-semibold text-accent-foreground">
+        <div className="mx-auto grid h-8 max-w-7xl grid-cols-3 items-center">
+          <div className="flex h-full w-96 items-center gap-6 bg-accent px-3 font-semibold text-accent-foreground">
             <Link
               href={`/${locale}/about`}
               className="transition-opacity hover:opacity-80"
@@ -291,12 +291,12 @@ const Header = () => {
               {t("addToCart")}
             </Link>
           </div>
-          <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-foreground">
+          <div className="justify-self-center whitespace-nowrap text-center text-[10px] font-bold uppercase tracking-wider text-foreground">
             {t("tagline")}
           </div>
           <a
             href="tel:+959765006774"
-            className="flex h-full min-w-64 items-center justify-end gap-2 bg-primary px-4 font-semibold tracking-wide text-primary-foreground transition-opacity hover:opacity-90"
+            className="flex h-full min-w-64 items-center justify-end justify-self-end gap-2 bg-primary px-4 font-semibold tracking-wide text-primary-foreground transition-opacity hover:opacity-90"
             title="Call Us"
           >
             <PhoneCall size={13} className="text-accent" />
